@@ -13,6 +13,16 @@ const GAMES = [
     button: "#ffd15c", // the Play button
   },
   {
+    name: "Legends Abroad",
+    link: "https://legends-abroad.jjjsg999.workers.dev",
+    cover: "covers/legends-abroad.webp",
+    alt: "A kung fu fighter in a white jacket, palms open, surrounded by boxers, archers and wizards on a rooftop court",
+    pitch: "Pick your fighter and take on everyone on the roof.",
+    players: "1 to 4 players on a PC, or solo on a phone",
+    color: "#4b2a5e",
+    button: "#ff9fcb",
+  },
+  {
     name: "Tanks at Teatime",
     link: "https://tanks-at-teatime.jjjsg999.workers.dev",
     cover: "covers/tanks-at-teatime.webp",

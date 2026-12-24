@@ -39,6 +39,8 @@ h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 22px; }
 .card:active { transform: scale(0.985); }
 .card:has(a:focus-visible) { outline: 4px solid var(--ink); outline-offset: 4px; }
 h2 a:focus-visible { outline: none; }
+/* four games: two rows of two when the screen is too narrow for one row */
+@media (min-width: 700px) and (max-width: 1339px) { #games:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } }
 @media (hover: hover) { .card:hover .play { background: #fff; } }
 </style>
 </head>
