@@ -1,0 +1,35 @@
+// The list of games, in the order they appear on the page.
+// To add one: put a 1200 x 750 picture in covers/, then copy a block below and change it.
+// Optional: note: "Test version" puts a small label on the cover.
+const GAMES = [
+  {
+    name: "Happy Valley",
+    link: "https://happy-valley.jjjsg999.workers.dev",
+    cover: "covers/happy-valley.webp",
+    alt: "Horse number 5 leading the field past a packed grandstand at night",
+    pitch: "Ride against your friends in a Hong Kong horse race.",
+    players: "1 to 4 players, a phone each",
+    color: "#2c5a24", // the card
+    button: "#ffd15c", // the Play button
+  },
+  {
+    name: "Tanks at Teatime",
+    link: "https://tanks-at-teatime.jjjsg999.workers.dev",
+    cover: "covers/tanks-at-teatime.webp",
+    alt: "Tanks among brick walls, water and bushes, seen from above",
+    pitch: "Smash through the walls and guard your base.",
+    players: "1 to 4 players, a phone each",
+    color: "#0e4351",
+    button: "#ff8a6b",
+  },
+  {
+    name: "Pit Lane",
+    link: "https://pixel-pit-lane.pages.dev",
+    cover: "covers/pit-lane.webp",
+    alt: "Racing cars beside Victoria Harbour, with the Peak, the tram and the Hong Kong skyline, in pixel art",
+    pitch: "Run a racing team, from a lock-up garage to the world tour.",
+    players: "1 player, or challenge a friend",
+    color: "#17507d",
+    button: "#8fd0ff",
+  },
+];

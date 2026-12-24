@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>J Games Library</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pick a game and play. Nothing to install.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffc928">
+<meta property="og:title" content="J Games Library">
+<meta property="og:description" content="Pick a game and play. Nothing to install.">
+<meta property="og:image" content="https://j-games-library.jjjsg999.workers.dev/share.jpg">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Dela; src: url(fonts/dela-gothic-one.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Rounded; font-weight: 500; src: url(fonts/rounded-500.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Rounded; font-weight: 800; src: url(fonts/rounded-800.woff2) format("woff2"); font-display: swap; }
+:root { color-scheme: light; --ground: #ffc928; --ink: #2b1330; }
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+body { min-height: 100vh; min-height: 100dvh; display: grid; align-content: center; background: var(--ground); color: var(--ink); font: 500 17px/1.45 Rounded, ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif; }
+.page { width: 100%; max-width: 1480px; margin: 0 auto; padding: clamp(28px, 5vw, 64px) clamp(16px, 4vw, 56px); }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 40px; margin-bottom: clamp(22px, 3vw, 40px); }
+h1 { font: 400 clamp(42px, 7vw, 92px)/1 Dela, Rounded, sans-serif; letter-spacing: -0.02em; text-wrap: balance; }
+header p { font-size: clamp(17px, 1.5vw, 21px); }
+#games { list-style: none; padding: 0; display: grid; gap: clamp(20px, 2.2vw, 32px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.card { position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: var(--color); color: #fff; }
+.card img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; background: var(--color); }
+.body { flex: 1; display: flex; flex-direction: column; padding: 18px 20px 20px; }
+h2 { font: 400 clamp(25px, 2.1vw, 32px)/1.1 Dela, Rounded, sans-serif; }
+h2 a { color: inherit; text-decoration: none; }
+h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 22px; }
+.pitch { margin: 8px 0 16px; }
+.foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.players { font-size: 15px; line-height: 1.35; }
+.play { flex: none; padding: 10px 24px; border-radius: 99px; background: var(--button); color: var(--ink); font-weight: 800; font-size: 18px; }
+.note { position: absolute; top: 14px; left: 14px; padding: 4px 12px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 800; }
+.card:active { transform: scale(0.985); }
+.card:has(a:focus-visible) { outline: 4px solid var(--ink); outline-offset: 4px; }
+h2 a:focus-visible { outline: none; }
+@media (hover: hover) { .card:hover .play { background: #fff; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>J Games Library</h1>
+    <p>Pick a game and play. Nothing to install.</p>
+  </header>
+  <main><ul id="games"></ul></main>
+</div>
+<noscript><p style="padding: 0 16px 32px">This page needs JavaScript to show the games.</p></noscript>
+<script src="games.js"></script>
+<script>
+{
+  const make = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  };
+  document.getElementById("games").append(...GAMES.map((game) => {
+    const item = make("li"), card = make("article", "card"), body = make("div", "body");
+    card.style.setProperty("--color", game.color);
+    card.style.setProperty("--button", game.button);
+    const cover = make("img");
+    cover.src = game.cover; cover.alt = game.alt; cover.width = 1200; cover.height = 750;
+    const title = make("h2"), link = make("a", "", game.name);
+    link.href = game.link;
+    title.append(link);
+    const foot = make("div", "foot"), play = make("span", "play", "Play");
+    play.setAttribute("aria-hidden", "true"); // the whole card is the link
+    foot.append(make("p", "players", game.players), play);
+    body.append(title, make("p", "pitch", game.pitch), foot);
+    card.append(cover, body);
+    if (game.note) card.append(make("p", "note", game.note));
+    item.append(card);
+    return item;
+  }));
+}
+</script>
+</body>
+</html>
