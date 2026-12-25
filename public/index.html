@@ -44,9 +44,15 @@ h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 22px; }
 .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .players { font-size: 15px; line-height: 1.35; }
 .play { flex: none; padding: 10px 24px; border-radius: 99px; background: var(--button); color: var(--ink); font-weight: 800; font-size: 18px; }
+.tv { display: none; }
+/* only where there is room for it: a computer, perhaps with a television. The game itself uses the same test */
+@media (min-width: 900px) and (min-height: 480px) and (any-hover: hover) {
+  .tv:not([hidden]) { display: block; position: relative; margin-top: 14px; padding: 9px 14px; border: 2px solid #ffffff80; border-radius: 99px; color: #fff; font-weight: 800; text-align: center; text-decoration: none; }
+  .tv:hover, .tv:focus-visible { background: #fff; border-color: #fff; color: var(--ink); }
+}
 .note { position: absolute; top: 14px; left: 14px; padding: 4px 12px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 800; }
 .card:active { transform: scale(0.985); }
-.card:has(a:focus-visible) { outline: 4px solid var(--ink); outline-offset: 4px; }
+.card:has(h2 a:focus-visible) { outline: 4px solid var(--ink); outline-offset: 4px; }
 h2 a:focus-visible { outline: none; }
 /* ---- a group's private page ---- */
 [hidden] { display: none !important; }

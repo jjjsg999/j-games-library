@@ -11,5 +11,8 @@
   "durable_objects": { "bindings": [{ "name": "GROUPS", "class_name": "Group" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Group"] }],
   // Private lines to the games, inside the same Cloudflare account. Publish the game first: "Library" must exist there.
-  "services": [{ "binding": "MAHJONG", "service": "home-mahjong", "entrypoint": "Library" }]
+  "services": [
+    { "binding": "MAHJONG", "service": "home-mahjong", "entrypoint": "Library" },
+    { "binding": "HAPPY_VALLEY", "service": "happy-valley", "entrypoint": "Library" }
+  ]
 }

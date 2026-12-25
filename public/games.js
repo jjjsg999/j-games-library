@@ -6,10 +6,11 @@ const GAMES = [
     name: "何家雀王大賽",
     also: "Family Mahjong Championship", // an optional second line, here the English name
     link: "https://home-mahjong.jjjsg999.workers.dev",
-    // the group's own table. table: its name in src/worker.js
+    // the group's own table. table: its name in src/worker.js. words: how its card says who is there
     table: "mahjong",
-    groupLink: (key, person) => `https://home-mahjong.jjjsg999.workers.dev/#g.${key}.${person}`,
+    groupLink: (key, me) => `https://home-mahjong.jjjsg999.workers.dev/#g.${key}.${me.id}`,
     seats: 4,
+    words: { here: "At the table", playing: "Playing now", kept: "Your seat is kept" },
     cover: "covers/family-mahjong.webp",
     alt: "Mahjong tiles on a green table, led by a sparrow tile wearing a gold crown",
     pitch: "Hong Kong mahjong around one table, wherever you are.",
@@ -20,6 +21,11 @@ const GAMES = [
   {
     name: "Happy Valley",
     link: "https://happy-valley.jjjsg999.workers.dev",
+    table: "valley",
+    groupLink: (key, me) => `https://happy-valley.jjjsg999.workers.dev/#g.${key}.${me.id}.${encodeURIComponent(me.name)}`,
+    screenLink: (key) => `https://happy-valley.jjjsg999.workers.dev/#g.${key}.tv`, // offered on computers only: a big screen to watch on
+    seats: 4,
+    words: { here: "Waiting to race", playing: "Racing now", kept: "Your horse is still in it" },
     cover: "covers/happy-valley.webp",
     alt: "Horse number 5 leading the field past a packed grandstand at night",
     pitch: "Ride against your friends in a Hong Kong horse race.",

@@ -1,7 +1,7 @@
 # Four phones, one group link, one mahjong table. Run both servers first: in home-mahjong `npx wrangler dev --port 8787`, here `npx wrangler dev --port 8790`.
 import os, sys
 from playwright.sync_api import sync_playwright
-LIB, MJ, LIVE = 'http://localhost:8790', 'http://localhost:8787', 'https://home-mahjong.jjjsg999.workers.dev'
+LIB, MJ, LIVE = 'http://127.0.0.1:8790', 'http://127.0.0.1:8787', 'https://home-mahjong.jjjsg999.workers.dev'
 OUT = os.environ.get('OUT', '/tmp'); NAMES = ['阿何', '芳姨', '阿傑', '波叔']; errs = []; ok = lambda what, cond: (print(('ok   ' if cond else 'FAIL ') + what), errs.append(what) if not cond else None)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])

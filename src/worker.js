@@ -4,17 +4,19 @@ import { DurableObject } from 'cloudflare:workers';
 import { Group as Book, KEY } from './group.js';
 
 // Games that have a group table. The names here are the ones used in public/games.js.
-const GAMES = { mahjong: env => env.MAHJONG };
+const GAMES = { mahjong: env => env.MAHJONG, valley: env => env.HAPPY_VALLEY };
+// Of those, the ones that keep the group's names themselves. The others are given a name when somebody goes in.
+const KEEPERS = ['mahjong'].map(id => [id, GAMES[id]]);
 
 export class Group extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.book = new Book(ctx.storage.sql); }
   // A key the library has not seen may belong to a family list that a game already keeps. Its names and numbers are taken over.
   async open(key) {
     if (this.book.exists) return true;
-    for (const [id, at] of Object.entries(GAMES)) { const names = await at(this.env).names(key); if (names && this.book.create(names)) { this.book.told(id, this.book.people().length); return true; } }
+    for (const [id, at] of KEEPERS) { const names = await at(this.env).names(key); if (names && this.book.create(names)) { this.book.told(id, this.book.people().length); return true; } }
     return this.book.exists;
   }
-  async tell(key) { for (const [id, at] of Object.entries(GAMES)) if (!this.book.toldAll(id)) { const p = this.book.people(); try { if (await at(this.env).sync(key, p)) this.book.told(id, p.length); } catch (e) { console.log(id, 'was not told the names yet:', e?.message); } } }
+  async tell(key) { for (const [id, at] of KEEPERS) if (!this.book.toldAll(id)) { const p = this.book.people(); try { if (await at(this.env).sync(key, p)) this.book.told(id, p.length); } catch (e) { console.log(id, 'was not told the names yet:', e?.message); } } }
   async people(key) { if (!await this.open(key)) return null; await this.tell(key); return this.book.people(); }
   async join(key, name) { if (!await this.open(key)) return null; const p = this.book.join(name); if (p) await this.tell(key); return { person: p, people: this.book.people() }; }
 }

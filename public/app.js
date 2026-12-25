@@ -35,17 +35,21 @@
     there.hidden = true;
     play.setAttribute("aria-hidden", "true"); // the whole card is the link
     foot.append(make("p", "players", game.players), play);
-    body.append(title, ...(game.also ? [make("p", "also", game.also)] : []), make("p", "pitch", game.pitch), there, foot);
+    const tv = game.screenLink ? make("a", "tv", "Big screen 大螢幕") : null;
+    if (tv) tv.hidden = true;
+    body.append(title, ...(game.also ? [make("p", "also", game.also)] : []), make("p", "pitch", game.pitch), there, foot, ...(tv ? [tv] : []));
     card.append(cover, body);
     if (game.note) card.append(make("p", "note", game.note));
     item.append(card);
-    cards.set(game, { link, there, play, shown: "" });
+    cards.set(game, { link, there, play, tv, shown: "" });
     return item;
   }));
 
   /* ---- the group ---- */
   const KEY = /^#g\.([a-z0-9]{12})$/;
-  let key = null, me = null, people = [], tables = {}, choosing = false, timer = 0, reached = false;
+  let key = null, me = null, people = [], tables = {}, choosing = false, timer = 0, reached = false, failed = 0, touched = Date.now();
+  // How often to ask who is there. All the games share one daily allowance at Cloudflare, so a page that is only lying open, or that gets no answer, asks less and less.
+  const wait = () => failed ? Math.min(4000 * 2 ** (failed - 1), 120000) : Date.now() - touched > 300000 ? 60000 : 10000;
   const groupLink = () => `${location.origin}${location.pathname}#g.${key}`;
 
   function api(path, options = {}) {
@@ -72,16 +76,17 @@
     $("nameLabel").textContent = people.length ? "Not on the list? Type your name" : "Type your name";
     $("leave").hidden = !me;
   }
-  function drawCard(game, { link, there: line, play, shown }) {
+  function drawCard(game, { link, there: line, play, tv, shown }) {
     const mine = me && game.table;
-    link.href = mine ? game.groupLink(key, me.id) : game.link;
+    link.href = mine ? game.groupLink(key, me) : game.link;
+    if (tv) { tv.hidden = !mine; if (mine) tv.href = game.screenLink(key); else tv.removeAttribute("href"); }
     const now = mine ? tables[game.table] : null, there = now?.people ?? [], playing = now?.phase === "play";
     const back = playing && now.seated.includes(me?.id); // a match with a seat of mine in it
     const state = JSON.stringify([!!mine, there, playing, back]);
     if (shown === state) return;
     cards.get(game).shown = state;
-    const names = there.map((p) => p.m === me.id ? "you" : p.name).join(", ");
-    line.textContent = [names && `${playing ? "Playing now" : "At the table"}: ${names}`, back && !there.some((p) => p.m === me.id) && "Your seat is kept"].filter(Boolean).join(". ");
+    const names = there.map((p) => p.m === me.id ? "you" : p.name || "a friend").join(", ");
+    line.textContent = [names && `${playing ? game.words.playing : game.words.here}: ${names}`, back && !there.some((p) => p.m === me.id) && game.words.kept].filter(Boolean).join(". ");
     line.hidden = !line.textContent;
     play.textContent = back ? "Return" : !there.length ? "Play" : there.length < game.seats ? "Join" : "Open";
   }
@@ -110,15 +115,16 @@
       if (!r.ok) throw r.status;
       const d = await r.json();
       if (d.people) { people = d.people; reached = true; store.set("group", key); const p = me && people.find((q) => q.id === me.id); if (me && !p) me = null; else if (p) me = { id: p.id, name: p.name }; }
-      tables = d.tables;
+      tables = d.tables; failed = 0;
       $("says").textContent = ""; $("says").hidden = true;
     } catch {
       if (key !== asked) return;
+      failed++;
       if (!me) { $("says").textContent = "Your group could not be reached. Trying again…"; $("says").hidden = false; }
       tables = {};
     }
     draw();
-    if (me || !reached) timer = setTimeout(refresh, me ? 10000 : 4000);
+    if (me || !reached) timer = setTimeout(refresh, wait());
   }
   function arrive() {
     const from = location.hash.match(KEY)?.[1] ?? store.get("group");
@@ -157,7 +163,8 @@
   });
   $("shareGroup").addEventListener("click", (e) => share(e.currentTarget, groupLink(), "一齊玩！Tap to play together."));
   $("sharePublic").addEventListener("click", (e) => share(e.currentTarget, `${location.origin}${location.pathname}`));
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { touched = Date.now(); refresh(); } });
+  for (const what of ["pointerdown", "keydown", "scroll"]) addEventListener(what, () => { const rested = Date.now() - touched > 300000; touched = Date.now(); if (rested) refresh(); }, { passive: true });
   addEventListener("pageshow", (e) => { if (e.persisted) refresh(); });
   addEventListener("hashchange", arrive);
   arrive();
