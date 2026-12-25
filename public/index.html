@@ -62,6 +62,7 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--ink); outli
 #people button { min-height: 84px; padding: 12px 16px; border: 0; border-radius: 22px; background: var(--who); color: #fff; font-size: 28px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
 #people button:active { transform: scale(0.97); }
 #typed { margin-top: 24px; }
+#people:empty + #typed { margin-top: 0; }
 /* only where there is room for a big screen: a computer, a tablet on its side, a television. Never a phone, even on its side */
 #isScreen, #toScreen { display: none; }
 @media (min-width: 900px) and (min-height: 450px) {
@@ -74,6 +75,14 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--ink); outli
 }
 @media (hover: hover) { #isScreen:hover, #toScreen:hover { background: #fff; } }
 #isScreen:active, #toScreen:active { background: #fff; }
+/* the groups this phone is in, when there is more than one */
+#groups { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: clamp(20px, 2.4vw, 32px); }
+#groups button { min-height: 46px; padding: 4px 20px; border: 3px solid var(--ink); border-radius: 99px; background: none; font-weight: 800; overflow-wrap: anywhere; }
+#groups [aria-current] { background: var(--ink); color: #fff; cursor: default; }
+#listed { margin-top: 24px; }
+#admin { margin-top: 26px; }
+#admin a { display: inline-block; padding: 12px 4px; color: inherit; font-weight: 800; text-underline-offset: 4px; }
+#admin a:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 #device { display: flex; flex-wrap: wrap; gap: 10px 12px; }
 #me svg { width: 30px; margin-left: 9px; }
 #how { margin-bottom: 20px; font-size: clamp(17px, 2.2vh, 24px); }
@@ -109,11 +118,13 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--ink); outli
     <p id="tagline">Pick a game and play. Nothing to install.</p>
     <div id="device"><button id="me" hidden></button><button id="toScreen" hidden><svg viewBox="0 0 52 44" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="46" height="30" rx="5"/><path d="M16 41h20"/></svg><span>Big screen <span lang="zh-HK">大螢幕</span></span></button></div>
   </header>
+  <nav id="groups" aria-label="Your groups" hidden></nav>
   <main>
     <section id="who" aria-labelledby="ask" hidden>
       <h2 id="ask"><span lang="zh-HK">你是哪位？</span> Who are you?</h2>
       <div id="people"></div>
       <form id="typed"><label for="name" id="nameLabel"></label><div><input id="name" maxlength="12" autocomplete="off" enterkeyhint="go"><button>Join</button></div></form>
+      <p id="listed" hidden>Not on the list? Ask whoever sent you this link to add your name.</p>
       <p id="whoSays" role="status"></p>
       <button id="isScreen"><svg viewBox="0 0 52 44" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="46" height="30" rx="5"/><path d="M16 41h20"/></svg><span>This is the big screen <span lang="zh-HK">這是大螢幕</span></span><small>For a TV or computer that everyone looks at. It needs no name.</small></button>
       <button id="leave" class="plain" hidden>Leave this group on this device</button>
@@ -123,9 +134,10 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--ink); outli
     <ul id="games"></ul>
   </main>
   <footer id="share" hidden>
-    <p>This page is your group’s own. Share it only with people you play with.</p>
+    <p>This page belongs to <strong id="whose">your group</strong>. Share it only with people you play with.</p>
     <div><button id="shareGroup">Share with your group</button><button id="sharePublic" class="plain">Copy the public link</button></div>
   </footer>
+  <p id="admin" hidden><a href="groups">My groups</a></p>
 </div>
 <noscript><p style="padding: 0 16px 32px">This page needs JavaScript to show the games.</p></noscript>
 <script src="games.js"></script>

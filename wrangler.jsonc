@@ -10,6 +10,8 @@
   "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
   "durable_objects": { "bindings": [{ "name": "GROUPS", "class_name": "Group" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Group"] }],
+  // The SHA-256 of the key that opens the owner's My groups page. The key itself is never written down here: this repository is public.
+  "vars": { "ADMIN": "c10695ebb7628deb3274c570105a95ce3ee1238e459fb15131ee51af8b0db551" },
   // Private lines to the games, inside the same Cloudflare account. Publish the game first: "Library" must exist there.
   "services": [
     { "binding": "MAHJONG", "service": "home-mahjong", "entrypoint": "Library" },

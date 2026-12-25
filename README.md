@@ -7,6 +7,15 @@ The menu page for our web games: https://j-games-library.jjjsg999.workers.dev
 - **A group's private link,** `/#g.<key>`: you pick or type your name once, the cards show who is at the group's table, and a tap takes you to it with no code.
 - **A big screen in a group:** on a computer, a tablet on its side or a television, the name page also has **This is the big screen**. That device is nobody: it adds no name and takes no place. It shows only the games with a big screen, and it remembers. Its address bar loses the key, because the whole room may see it.
 
+## My groups
+`/groups#my.<key>` is the owner's private page: make a link for a new group, copy links, add or remove names, and choose for each group who can join:
+- **Everyone types their own name:** for friends.
+- **Only the names you list:** for family. The server refuses any other name.
+
+A device that has opened it remembers it, and then shows **My groups** at the foot of the library. A group can be closed and opened again. A removed name stays in mahjong's own list and results, and is the same person if it comes back. A phone that is in several groups remembers its name in each, and shows them at the top.
+
+The page's key is not in this repository, only its SHA-256, as `ADMIN` in `wrangler.jsonc`. For a new key, make 26 random characters (a-z, 0-9) and put their SHA-256 there; the old link stops working. There is no way yet to give a group a new link: mahjong files its record under the old one.
+
 ## Add a game
 1. Put a 1200 x 750 picture (.webp or .jpg) in `public/covers/`.
 2. In `public/games.js`, copy one block, paste it where the game should appear, and change its name, link, cover, words and colours.
@@ -30,7 +39,9 @@ Publish the game first, then the library: Cloudflare refuses the library if a ga
 - All games on the account share Cloudflare's daily allowance. Ask rarely: every 10 seconds while someone is using the page, every minute when it lies open, less and less when there is no answer.
 
 ## Groups
-Each group has its own names and its own key. A key the library hasn't seen is looked up in mahjong, whose family list came first. There is no page for creating groups yet. There is no password: whoever has the link can pick any name, so give each circle of friends its own.
+Each group has its own names and its own key. New ones are made on My groups. A key the library hasn't seen is looked up in mahjong, whose family list came first. There is no password: whoever has the link can pick any name on the list, so give each circle of friends its own.
+
+Each group is one storage object (`Group` in `src/worker.js`), and the owner's list is one more of the same kind. A new kind would stop the earlier versions below from being published again.
 
 **This repository is public. Never put a group's key or real names in it.**
 
@@ -39,12 +50,12 @@ Each group has its own names and its own key. A key the library hasn't seen is l
 
 - Project name in Cloudflare: `j-games-library`. It must match `name` in `wrangler.jsonc`.
 - Build command: none. Deploy command: `npx wrangler deploy`.
-- Tests: `npm test`, then `python3 tests/screen.py` (choosing the big screen), `tests/phones.py` (mahjong), `tests/valley.py` (Happy Valley), `tests/legends.py` (Legends Abroad) and `tests/tanks.py` (Tanks at Teatime) with the servers named at the top of each file running.
+- Tests: `npm test`, then `python3 tests/screen.py` (choosing the big screen), `tests/groups.py` (My groups), `tests/phones.py` (mahjong), `tests/valley.py` (Happy Valley), `tests/legends.py` (Legends Abroad) and `tests/tanks.py` (Tanks at Teatime) with the servers named at the top of each file running.
 
 ## Going back
 Every game can go back to exactly how it was before group links, in any order and one at a time.
 - `home-mahjong` and `Happy-Valley`: the branch `backup-2026-12-25-before-library`.
-- This library: the branch `backup-plain-menu`, the earlier page on the present server part. Cloudflare cannot go back past the version that added group storage, so don't use `backup-2026-12-25-before-library` here.
+- This library: `backup-2026-12-25-before-groups` is the version before My groups. Groups made since then go on working, but a list that was closed to new names is open again and removed names come back until My groups is published again. Older: the branch `backup-plain-menu`, the earlier page on the present server part. Cloudflare cannot go back past the version that added group storage, so don't use `backup-2026-12-25-before-library` here.
 
 To put one back, publish its contents as a new version: `git push origin $(git commit-tree origin/BACKUP^{tree} -p origin/main -m "Go back"):main`. Mahjong's names and match record are stored apart from the code and stay as they are.
 

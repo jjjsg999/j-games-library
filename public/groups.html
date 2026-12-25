@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My groups - J Games Library</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffc928">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face { font-family: Dela; src: url(fonts/dela-gothic-one.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Rounded; font-weight: 500; src: url(fonts/rounded-500.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Rounded; font-weight: 800; src: url(fonts/rounded-800.woff2) format("woff2"); font-display: swap; }
+:root { color-scheme: light; --ground: #ffc928; --ink: #2b1330; }
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+[hidden] { display: none !important; }
+body { min-height: 100vh; background: var(--ground); color: var(--ink); font: 500 17px/1.45 Rounded, ui-rounded, "Hiragino Maru Gothic ProN", "PingFang HK", "Noto Sans HK", system-ui, sans-serif; }
+.page { max-width: 1080px; margin: 0 auto; padding: clamp(26px, 5vw, 56px) 16px 48px; }
+h1 { font: 400 clamp(38px, 6vw, 64px)/1 Dela, Rounded, sans-serif; letter-spacing: -0.01em; }
+h2 { font: 400 25px/1.2 Dela, Rounded, "PingFang HK", "Noto Sans HK", sans-serif; overflow-wrap: anywhere; }
+header p { margin: clamp(8px, 1.6vw, 18px) 0 20px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:is(button, input, a):focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+#all { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 800px) { #all { grid-template-columns: 1fr 1fr; } }
+#list { display: grid; gap: 16px; }
+section { background: #fff; border-radius: 22px; padding: 18px; }
+section.new { outline: 4px solid var(--ink); }
+.mode { margin: 4px 0 14px; }
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chips li { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px 0 15px; border-radius: 99px; background: var(--who); color: #fff; font-weight: 800; overflow-wrap: anywhere; }
+.chips button { flex: none; min-width: 36px; height: 36px; padding: 0 10px; border: 0; border-radius: 99px; background: #ffffff2e; color: #fff; font-weight: 800; line-height: 1; }
+.chips button.sure { background: #fff; color: var(--ink); }
+.chips button:focus-visible { outline-color: #fff; outline-offset: -4px; }
+.empty { margin-bottom: 16px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.go { min-height: 50px; padding: 0 24px; border: 0; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 800; }
+.plain { min-height: 48px; padding: 0 2px; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
+label, legend { display: block; padding: 0; font-weight: 800; }
+label.head { margin: 16px 0 6px; }
+input:not([type=radio]) { width: 100%; min-height: 50px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff3cc; font-size: 18px; }
+.line { display: flex; gap: 10px; }
+.line .go { flex: none; }
+fieldset { margin-top: 18px; border: 0; padding: 0; }
+.opt { display: grid; grid-template-columns: 26px 1fr; gap: 0 12px; margin-top: 8px; padding: 12px 14px; border-radius: 14px; border: 3px solid #2b133030; cursor: pointer; }
+.opt:has(:checked) { border-color: var(--ink); }
+.opt:has(:focus-visible) { outline: 4px solid var(--ink); outline-offset: 3px; }
+.opt input { appearance: none; width: 24px; height: 24px; margin: 1px 0 0; border: 3px solid var(--ink); border-radius: 50%; }
+.opt input:checked { background: radial-gradient(var(--ink) 45%, transparent 52%); }
+.opt input:focus-visible { outline: none; }
+.opt small { grid-column: 2; font-size: 15px; font-weight: 500; }
+form .go { margin-top: 18px; }
+form .line .go { margin-top: 0; }
+.panel { margin-top: 14px; padding-top: 2px; border-top: 3px solid #2b133018; }
+.panel .plain { margin-top: 10px; }
+.says:not(:empty) { margin-top: 12px; font-weight: 800; overflow-wrap: anywhere; }
+#wrong:not(:empty) { margin-bottom: 18px; font-weight: 800; }
+footer { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 26px; }
+footer a { display: inline-block; padding: 12px 2px; color: inherit; font-weight: 800; text-underline-offset: 4px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>My groups</h1>
+    <p id="top">Only you can open this page. Keep its link to yourself.</p>
+  </header>
+  <main>
+    <p id="wrong" role="status"></p>
+    <div id="all" hidden>
+      <div id="list"></div>
+      <div>
+        <section id="found" hidden>
+          <h2>Not on your list yet</h2>
+          <p class="mode">This device is in a group that is older than this page.</p>
+          <form id="adopt"><label class="head" for="foundName">Name of the group</label><div class="line"><input id="foundName" maxlength="24" autocomplete="off"><button class="go">Add</button></div><p class="says" role="status"></p></form>
+        </section>
+        <section id="make">
+          <h2>New group</h2>
+          <form id="create">
+            <label class="head" for="newName">Name of the group</label><input id="newName" maxlength="24" autocomplete="off">
+            <div id="newWho"></div>
+            <div id="newNames" hidden><label class="head" for="names">Their names, with a comma between them</label><input id="names" autocomplete="off"></div>
+            <button class="go">Create link</button>
+            <p class="says" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer><a href="./">Go to the games</a><button id="forget" class="plain" hidden>Forget this page on this device</button></footer>
+</div>
+<noscript><p style="padding: 0 16px 32px">This page needs JavaScript.</p></noscript>
+<script type="module" src="groups.js"></script>
+</body>
+</html>

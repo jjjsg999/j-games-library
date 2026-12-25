@@ -46,11 +46,14 @@ import { roomOf } from "./room.js";
   }));
 
   /* ---- the group ---- */
+  const TAGLINE = $("tagline").textContent;
   const SCREEN = { id: 0, name: "", screen: true };
+  // Every group this device has been in, and who it is there: { key: { title, id, name, screen } }
+  const mine = () => { const all = store.get("mine"); return all && typeof all === "object" ? all : {}; };
   const KEY = /^#g\.([a-z0-9]{12})$/;
   const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
   // me: { id, name }, or SCREEN for a big screen, which is nobody: no person has the number 0
-  let key = null, me = null, people = [], tables = {}, rooms = {}, choosing = false, timer = 0, reached = false, failed = 0, touched = Date.now();
+  let key = null, title = "", open = true, me = null, people = [], tables = {}, rooms = {}, choosing = false, timer = 0, reached = false, failed = 0, touched = Date.now();
   // How often to ask who is there. All the games share one daily allowance at Cloudflare, so a page that is only lying open, or that gets no answer, asks less and less.
   const wait = () => failed ? Math.min(4000 * 2 ** (failed - 1), 120000) : Date.now() - touched > 300000 ? 60000 : 10000;
   const groupLink = () => `${location.origin}${location.pathname}#g.${key}`;
@@ -65,16 +68,35 @@ import { roomOf } from "./room.js";
     $("who").hidden = !asking;
     $("games").hidden = asking || (!!key && !me && !$("says").textContent);
     document.body.classList.toggle("big", screen && !asking);
-    $("tagline").hidden = !!me;
+    const others = Object.entries(mine()).filter(([k]) => k !== key), several = others.length > 0 && !screen;
+    $("tagline").textContent = key && title && !several ? title : TAGLINE; // someone new sees whose page this is
+    $("tagline").hidden = !!me && !(asking && title && !several);
+    drawGroups(several || (screen && asking && others.length) ? others : []);
     $("how").hidden = !screen || asking;
     $("me").hidden = !me || asking;
     $("toScreen").hidden = !me || asking || screen;
     document.body.classList.toggle("in", !!me && !asking);
     $("share").hidden = !me || asking || screen;
+    $("whose").textContent = title || "your group";
+    $("admin").hidden = !store.get("admin") || screen;
     if (screen) $("me").replaceChildren($("isScreen").querySelector("svg").cloneNode(true), make("span", "", "Big screen 大螢幕"), make("small", "", "Change"));
     else if (me) $("me").replaceChildren(dot(me), make("span", "", me.name), make("small", "", "Not you?"));
     if (asking) drawPeople();
     for (const [game, parts] of cards) drawCard(game, parts);
+  }
+  // Only for somebody who is in more than one group
+  let drawn = "";
+  function drawGroups(others) {
+    const all = others.length ? [...(key ? [[key, { title }]] : []), ...others].sort(([a], [b]) => a < b ? -1 : 1) : [], now = JSON.stringify([key, all]);
+    $("groups").hidden = !all.length;
+    if (drawn === now) return;
+    drawn = now;
+    $("groups").replaceChildren(...all.map(([k, g]) => {
+      const b = make("button", "", g.title || "Your group");
+      if (k === key) b.setAttribute("aria-current", "true");
+      b.addEventListener("click", () => { if (k === key) return; history.replaceState(null, "", `${location.pathname}#g.${k}`); enter(k); });
+      return b;
+    }));
   }
   function drawPeople() {
     $("people").replaceChildren(...people.map((p) => {
@@ -83,6 +105,8 @@ import { roomOf } from "./room.js";
       b.addEventListener("click", () => choose(p));
       return b;
     }));
+    $("typed").hidden = !open;
+    $("listed").hidden = open;
     $("nameLabel").textContent = people.length ? "Not on the list? Type your name" : "Type your name";
     $("leave").hidden = !me;
   }
@@ -104,13 +128,15 @@ import { roomOf } from "./room.js";
   }
   function choose(person) {
     me = person.screen ? SCREEN : { id: person.id, name: person.name }; choosing = false;
-    store.set("me", { key, ...me });
+    store.set("me", { key, ...me }); // kept beside the list below for older versions of this page
+    store.set("mine", { ...mine(), [key]: { title, ...me } });
     $("whoSays").textContent = ""; $("name").value = "";
     draw(); scrollTo(0, 0); refresh();
   }
   function leave(message = "") {
-    store.set("group", null); store.set("me", null);
-    key = me = null; people = []; tables = {}; rooms = {}; choosing = reached = false;
+    const left = mine(); delete left[key];
+    store.set("group", null); store.set("me", null); store.set("mine", Object.keys(left).length ? left : null);
+    key = me = null; title = ""; open = true; people = []; tables = {}; rooms = {}; choosing = reached = false;
     if (location.hash) history.replaceState(null, "", location.pathname);
     $("says").textContent = message; $("says").hidden = !message;
     clearTimeout(timer); draw();
@@ -126,7 +152,7 @@ import { roomOf } from "./room.js";
       if (r.status === 404) return leave("This group link no longer works. Ask your friends for a new one. You can still play the games below.");
       if (!r.ok) throw r.status;
       const d = await r.json();
-      if (d.people) { people = d.people; reached = true; store.set("group", key); const p = me && people.find((q) => q.id === me.id); if (me && !p && !me.screen) me = null; else if (p) me = { id: p.id, name: p.name }; }
+      if (d.people) { people = d.people; reached = true; title = d.name ?? ""; open = d.open !== false; store.set("group", key); const p = me && people.find((q) => q.id === me.id); if (me && !p && !me.screen) { me = null; const left = mine(); delete left[key]; store.set("mine", left); } else if (p) me = { id: p.id, name: p.name }; if (me) store.set("mine", { ...mine(), [key]: { title, ...me } }); }
       tables = d.tables; failed = 0;
       $("says").textContent = ""; $("says").hidden = true;
     } catch {
@@ -140,11 +166,14 @@ import { roomOf } from "./room.js";
   }
   function arrive() {
     const from = location.hash.match(KEY)?.[1] ?? store.get("group");
-    if (!from || from === key) return;
-    key = from; people = []; tables = {}; rooms = {}; reached = false; choosing = false;
-    for (const game of GAMES) if (game.ownRoom) roomOf(game.table, from).then((room) => { if (key === from) { rooms[game.table] = room; draw(); } }, () => {}); // without it, the card is the ordinary link
-    const saved = store.get("me");
-    me = saved?.key !== key ? null : saved.screen ? SCREEN : { id: saved.id, name: saved.name };
+    if (from && from !== key) enter(from); else if (!from) draw();
+  }
+  function enter(to) {
+    const before = store.get("me"), saved = mine()[to] ?? (before?.key === to ? before : null);
+    key = to; title = saved?.title ?? ""; open = true; people = []; tables = {}; rooms = {}; reached = false; choosing = false; failed = 0;
+    $("whoSays").textContent = $("says").textContent = ""; $("says").hidden = true;
+    for (const game of GAMES) if (game.ownRoom) roomOf(game.table, to).then((room) => { if (key === to) { rooms[game.table] = room; draw(); } }, () => {}); // without it, the card is the ordinary link
+    me = !saved ? null : saved.screen ? SCREEN : { id: saved.id, name: saved.name };
     draw(); refresh();
   }
   async function share(button, link, text) {
