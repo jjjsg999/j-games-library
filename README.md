@@ -14,7 +14,7 @@ The menu page for our web games: https://j-games-library.jjjsg999.workers.dev
 To remove or reorder games, delete or move their blocks.
 
 ## Give a game a group room
-Mahjong, Happy Valley and Legends Abroad have one. Each game is changed in its own repository and its own chat; only the library is changed here. The game must be in the same Cloudflare account, and needs:
+Mahjong, Happy Valley, Legends Abroad and Tanks at Teatime have one. Each game is changed in its own repository and its own chat; only the library is changed here. The game must be in the same Cloudflare account, and needs:
 1. **A permanent room, found by a name of 24 characters (0-9, a-f)** that the library sends. The first person in opens it and the rest join. `/#r.<room>.<number>.<name>` goes straight in as that person. `/#r.<room>` is for guests and for the game's QR code, and asks who they are.
 2. **A `Library` class (WorkerEntrypoint) with one method, `table(room)`.** It only looks, and answers `{ phase: "lobby" | "play", people: [{ m: number | null, name }], seated: [numbers with a place in the running game] }`, and `screen: true | false` if the game is played on a big screen. Helpers stay outside the class, because the library can call every method in it.
 3. Here: a line in `services` in `wrangler.jsonc`, one in `GAMES` in `src/worker.js` with `ownRoom: true`, and `table`, `ownRoom`, `groupLink`, `seats` and `words` in `public/games.js`.
@@ -38,7 +38,7 @@ Each group has its own names and its own key. A key the library hasn't seen is l
 
 - Project name in Cloudflare: `j-games-library`. It must match `name` in `wrangler.jsonc`.
 - Build command: none. Deploy command: `npx wrangler deploy`.
-- Tests: `npm test`, then `python3 tests/phones.py` (mahjong), `tests/valley.py` (Happy Valley) and `tests/legends.py` (Legends Abroad) with the servers named at the top of each file running.
+- Tests: `npm test`, then `python3 tests/phones.py` (mahjong), `tests/valley.py` (Happy Valley), `tests/legends.py` (Legends Abroad) and `tests/tanks.py` (Tanks at Teatime) with the servers named at the top of each file running.
 
 ## Going back
 Every game can go back to exactly how it was before group links, in any order and one at a time.

@@ -52,6 +52,11 @@ const GAMES = [
   {
     name: "Tanks at Teatime",
     link: "https://tanks-at-teatime.jjjsg999.workers.dev",
+    table: "tanks",
+    ownRoom: true,
+    groupLink: (room, me) => `https://tanks-at-teatime.jjjsg999.workers.dev/#r.${room}.${me.id}.${encodeURIComponent(me.name)}`,
+    seats: 4,
+    words: { here: "In the room", playing: "Battling now", kept: "Your tank is still in it" },
     cover: "covers/tanks-at-teatime.webp",
     alt: "Tanks among brick walls, water and bushes, seen from above",
     pitch: "Smash through the walls and guard your base.",

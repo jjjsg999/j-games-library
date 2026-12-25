@@ -6,7 +6,7 @@ import { roomOf } from '../public/room.js';
 
 // Games that have a group table. The names here are the ones used in public/games.js.
 // ownRoom: the game is asked by the name of the group's room there, and never sees the group's key. The first two came before that and use the key.
-const GAMES = { mahjong: { at: env => env.MAHJONG }, valley: { at: env => env.HAPPY_VALLEY }, legends: { at: env => env.LEGENDS, ownRoom: true } };
+const GAMES = { mahjong: { at: env => env.MAHJONG }, valley: { at: env => env.HAPPY_VALLEY }, legends: { at: env => env.LEGENDS, ownRoom: true }, tanks: { at: env => env.TANKS, ownRoom: true } };
 // Of those, the ones that keep the group's names themselves. The others are given a name when somebody goes in.
 const KEEPERS = ['mahjong'].map(id => [id, GAMES[id].at]);
 
