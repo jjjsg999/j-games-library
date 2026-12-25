@@ -2,10 +2,12 @@
   "name": "j-games-library",
   "private": true,
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev -c wrangler.jsonc -c ../home-mahjong/wrangler.jsonc",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "4.177.0"
-  }
+  },
+  "type": "module"
 }

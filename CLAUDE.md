@@ -1,0 +1,8 @@
+# J Games Library: working notes
+
+Read `README.md` first.
+
+- The repository is public: no group keys, no real names, in code, tests, notes or commit messages.
+- `main` is the live page. If a change needs something new in a game, publish the game first.
+- The public page must keep working without the server, and must never call it.
+- Work on the library doesn't need the games opened or played. Use the information in their repositories.

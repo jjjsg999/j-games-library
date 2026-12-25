@@ -6,6 +6,10 @@ const GAMES = [
     name: "何家雀王大賽",
     also: "Family Mahjong Championship", // an optional second line, here the English name
     link: "https://home-mahjong.jjjsg999.workers.dev",
+    // the group's own table. table: its name in src/worker.js
+    table: "mahjong",
+    groupLink: (key, person) => `https://home-mahjong.jjjsg999.workers.dev/#g.${key}.${person}`,
+    seats: 4,
     cover: "covers/family-mahjong.webp",
     alt: "Mahjong tiles on a green table, led by a sparrow tile wearing a gold crown",
     pitch: "Hong Kong mahjong around one table, wherever you are.",
