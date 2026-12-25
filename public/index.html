@@ -26,6 +26,7 @@ body { min-height: 100vh; min-height: 100dvh; display: grid; align-content: cent
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 40px; margin-bottom: clamp(22px, 3vw, 40px); }
 h1 { font: 400 clamp(42px, 7vw, 92px)/1 Dela, Rounded, sans-serif; letter-spacing: -0.02em; text-wrap: balance; }
 header p { font-size: clamp(17px, 1.5vw, 21px); }
+header .whose { flex-basis: 100%; font-size: clamp(20px, 2vw, 26px); font-weight: 800; }
 /* one, two or three cards to a row, with the last row centred */
 #games { --gap: clamp(20px, 2.2vw, 32px); --row: 1; list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
 #games li { flex: 0 0 calc((100% - (var(--row) - 1) * var(--gap)) / var(--row) - 0.1px); }

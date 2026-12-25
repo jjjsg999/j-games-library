@@ -69,8 +69,10 @@ import { roomOf } from "./room.js";
     $("games").hidden = asking || (!!key && !me && !$("says").textContent);
     document.body.classList.toggle("big", screen && !asking);
     const others = Object.entries(mine()).filter(([k]) => k !== key), several = others.length > 0 && !screen;
-    $("tagline").textContent = key && title && !several ? title : TAGLINE; // someone new sees whose page this is
-    $("tagline").hidden = !!me && !(asking && title && !several);
+    const whose = !!key && !!title && !several; // someone new sees whose page this is
+    $("tagline").textContent = whose ? title : TAGLINE;
+    $("tagline").classList.toggle("whose", whose);
+    $("tagline").hidden = !!me && !(asking && whose);
     drawGroups(several || (screen && asking && others.length) ? others : []);
     $("how").hidden = !screen || asking;
     $("me").hidden = !me || asking;
