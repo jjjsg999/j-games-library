@@ -9,7 +9,5 @@
   // The page itself is plain files. Only /api/ reaches the server code, so visits to the public page don't use the daily request allowance.
   "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
   "durable_objects": { "bindings": [{ "name": "GROUPS", "class_name": "Group" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Group"] }],
-  // Private lines to the games, inside the same Cloudflare account. Publish the game first: "Library" must exist there.
-  "services": [{ "binding": "MAHJONG", "service": "home-mahjong", "entrypoint": "Library" }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Group"] }]
 }
