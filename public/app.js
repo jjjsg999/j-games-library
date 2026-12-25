@@ -37,13 +37,11 @@ import { roomOf } from "./room.js";
     there.hidden = true;
     play.setAttribute("aria-hidden", "true"); // the whole card is the link
     foot.append(make("p", "players", game.players), play);
-    const tv = game.screenLink ? make("a", "tv", "Big screen 大螢幕") : null;
-    if (tv) tv.hidden = true;
-    body.append(title, ...(game.also ? [make("p", "also", game.also)] : []), make("p", "pitch", game.pitch), there, foot, ...(tv ? [tv] : []));
+    body.append(title, ...(game.also ? [make("p", "also", game.also)] : []), make("p", "pitch", game.pitch), there, foot);
     card.append(cover, body);
     if (game.note) card.append(make("p", "note", game.note));
     item.append(card);
-    cards.set(game, { item, link, there, play, tv, shown: "" });
+    cards.set(game, { item, link, there, play, shown: "" });
     return item;
   }));
 
@@ -70,6 +68,8 @@ import { roomOf } from "./room.js";
     $("tagline").hidden = !!me;
     $("how").hidden = !screen || asking;
     $("me").hidden = !me || asking;
+    $("toScreen").hidden = !me || asking || screen;
+    document.body.classList.toggle("in", !!me && !asking);
     $("share").hidden = !me || asking || screen;
     if (screen) $("me").replaceChildren($("isScreen").querySelector("svg").cloneNode(true), make("span", "", "Big screen 大螢幕"), make("small", "", "Change"));
     else if (me) $("me").replaceChildren(dot(me), make("span", "", me.name), make("small", "", "Not you?"));
@@ -86,12 +86,11 @@ import { roomOf } from "./room.js";
     $("nameLabel").textContent = people.length ? "Not on the list? Type your name" : "Type your name";
     $("leave").hidden = !me;
   }
-  function drawCard(game, { item, link, there: line, play, tv, shown }) {
+  function drawCard(game, { item, link, there: line, play, shown }) {
     const room = game.ownRoom ? rooms[game.table] : key, mine = me && game.table && room, big = !!me?.screen;
     const asMe = mine && !big ? game.groupLink(room, me, phone) : null, asScreen = mine && game.screenLink ? game.screenLink(room) : null;
     item.hidden = big && !game.screenLink;
     link.href = asMe ?? asScreen ?? game.link;
-    if (tv) { tv.hidden = !asMe; if (asMe) tv.href = asScreen; else tv.removeAttribute("href"); } // beside the card only when the card itself leads somewhere else
     const now = mine ? tables[game.table] : null, there = now?.people ?? [], playing = now?.phase === "play";
     const back = !big && playing && now.seated.includes(me?.id); // a match with a seat of mine in it
     const screen = now?.screen; // only for a game that is played on a big screen: whether it is open
@@ -163,7 +162,7 @@ import { roomOf } from "./room.js";
   }
 
   $("me").addEventListener("click", () => { choosing = true; reached = true; draw(); api("group").then((r) => r.ok ? r.json() : null).then((d) => { if (d) { people = d.people; draw(); } }).catch(() => {}); scrollTo(0, 0); });
-  $("isScreen").addEventListener("click", () => choose(SCREEN));
+  for (const id of ["isScreen", "toScreen"]) $(id).addEventListener("click", () => choose(SCREEN)); // on the name page, and beside the name afterwards
   $("leave").addEventListener("click", () => leave());
   $("typed").addEventListener("submit", async (e) => {
     e.preventDefault();
