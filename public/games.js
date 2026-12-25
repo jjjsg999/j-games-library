@@ -1,6 +1,7 @@
 // The list of games, in the order they appear on the page.
 // To add one: put a 1200 x 750 picture in covers/, then copy a block below and change it.
 // Optional: note: "Test version" puts a small label on the cover.
+// screenLink: the game has a big screen that everyone looks at. It is sent the group's room and never a name, because a screen is nobody.
 const GAMES = [
   {
     name: "何家雀王大賽",
@@ -23,7 +24,7 @@ const GAMES = [
     link: "https://happy-valley.jjjsg999.workers.dev",
     table: "valley",
     groupLink: (key, me) => `https://happy-valley.jjjsg999.workers.dev/#g.${key}.${me.id}.${encodeURIComponent(me.name)}`,
-    screenLink: (key) => `https://happy-valley.jjjsg999.workers.dev/#g.${key}.tv`, // offered on computers only: a big screen to watch on
+    screenLink: (key) => `https://happy-valley.jjjsg999.workers.dev/#g.${key}.tv`, // only to watch on: nobody needs it to race
     seats: 4,
     words: { here: "Waiting to race", playing: "Racing now", kept: "Your horse is still in it" },
     cover: "covers/happy-valley.webp",
@@ -38,8 +39,9 @@ const GAMES = [
     link: "https://legends-abroad.jjjsg999.workers.dev",
     table: "legends",
     ownRoom: true, // it is sent the name of the group's room there, never the group's key
-    // the fight is on a computer, and the phones are the controllers
-    groupLink: (room, me, phone) => `https://legends-abroad.jjjsg999.workers.dev/` + (phone ? `pad#r.${room}.${me.id}.${encodeURIComponent(me.name)}` : `screen#r.${room}`),
+    // the fight is on a computer, and the phones are the controllers: a computer has no link as a person, so its card opens the big screen
+    groupLink: (room, me, phone) => phone ? `https://legends-abroad.jjjsg999.workers.dev/pad#r.${room}.${me.id}.${encodeURIComponent(me.name)}` : null,
+    screenLink: (room) => `https://legends-abroad.jjjsg999.workers.dev/screen#r.${room}`,
     seats: 4,
     words: { here: "Here now", screen: "The big screen is on", noScreen: "Waiting for the big screen" },
     cover: "covers/legends-abroad.webp",

@@ -1,5 +1,6 @@
 // Draws the cards. With a group's private link (#g.key) it also asks who you are, shows who is at each group table, and sends you
-// straight to it. Without one it is the plain public page and never talks to the server.
+// straight to it. A computer or television can say that it is the big screen instead: it has no name, and shows only the games that have one.
+// Without a group's link it is the plain public page and never talks to the server.
 import { roomOf } from "./room.js";
 {
   const $ = (id) => document.getElementById(id);
@@ -42,13 +43,15 @@ import { roomOf } from "./room.js";
     card.append(cover, body);
     if (game.note) card.append(make("p", "note", game.note));
     item.append(card);
-    cards.set(game, { link, there, play, tv, shown: "" });
+    cards.set(game, { item, link, there, play, tv, shown: "" });
     return item;
   }));
 
   /* ---- the group ---- */
+  const SCREEN = { id: 0, name: "", screen: true };
   const KEY = /^#g\.([a-z0-9]{12})$/;
   const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
+  // me: { id, name }, or SCREEN for a big screen, which is nobody: no person has the number 0
   let key = null, me = null, people = [], tables = {}, rooms = {}, choosing = false, timer = 0, reached = false, failed = 0, touched = Date.now();
   // How often to ask who is there. All the games share one daily allowance at Cloudflare, so a page that is only lying open, or that gets no answer, asks less and less.
   const wait = () => failed ? Math.min(4000 * 2 ** (failed - 1), 120000) : Date.now() - touched > 300000 ? 60000 : 10000;
@@ -58,13 +61,18 @@ import { roomOf } from "./room.js";
     return fetch("/api/" + path, { cache: "no-store", ...options, headers: { "X-Group": key } });
   }
   function draw() {
-    const asking = !!key && reached && (!me || choosing);
+    const asking = !!key && reached && (!me || choosing), screen = !!me?.screen;
+    // a television may show its address bar to the whole room, so the key goes once this device remembers it
+    if (screen && location.hash && store.get("group") === key) history.replaceState(null, "", location.pathname);
     $("who").hidden = !asking;
     $("games").hidden = asking || (!!key && !me && !$("says").textContent);
+    document.body.classList.toggle("big", screen && !asking);
     $("tagline").hidden = !!me;
+    $("how").hidden = !screen || asking;
     $("me").hidden = !me || asking;
-    $("share").hidden = !me || asking;
-    if (me) $("me").replaceChildren(dot(me), make("span", "", me.name), make("small", "", "Not you?"));
+    $("share").hidden = !me || asking || screen;
+    if (screen) $("me").replaceChildren($("isScreen").querySelector("svg").cloneNode(true), make("span", "", "Big screen 大螢幕"), make("small", "", "Change"));
+    else if (me) $("me").replaceChildren(dot(me), make("span", "", me.name), make("small", "", "Not you?"));
     if (asking) drawPeople();
     for (const [game, parts] of cards) drawCard(game, parts);
   }
@@ -78,23 +86,25 @@ import { roomOf } from "./room.js";
     $("nameLabel").textContent = people.length ? "Not on the list? Type your name" : "Type your name";
     $("leave").hidden = !me;
   }
-  function drawCard(game, { link, there: line, play, tv, shown }) {
-    const room = game.ownRoom ? rooms[game.table] : key, mine = me && game.table && room;
-    link.href = mine ? game.groupLink(room, me, phone) : game.link;
-    if (tv) { tv.hidden = !mine; if (mine) tv.href = game.screenLink(key); else tv.removeAttribute("href"); }
+  function drawCard(game, { item, link, there: line, play, tv, shown }) {
+    const room = game.ownRoom ? rooms[game.table] : key, mine = me && game.table && room, big = !!me?.screen;
+    const asMe = mine && !big ? game.groupLink(room, me, phone) : null, asScreen = mine && game.screenLink ? game.screenLink(room) : null;
+    item.hidden = big && !game.screenLink;
+    link.href = asMe ?? asScreen ?? game.link;
+    if (tv) { tv.hidden = !asMe; if (asMe) tv.href = asScreen; else tv.removeAttribute("href"); } // beside the card only when the card itself leads somewhere else
     const now = mine ? tables[game.table] : null, there = now?.people ?? [], playing = now?.phase === "play";
-    const back = playing && now.seated.includes(me?.id); // a match with a seat of mine in it
+    const back = !big && playing && now.seated.includes(me?.id); // a match with a seat of mine in it
     const screen = now?.screen; // only for a game that is played on a big screen: whether it is open
-    const state = JSON.stringify([!!mine, there, playing, back, screen]);
+    const state = JSON.stringify([!!mine, big, there, playing, back, screen]);
     if (shown === state) return;
     cards.get(game).shown = state;
-    const names = there.map((p) => p.m === me.id ? "you" : p.name || "a friend").join(", ");
+    const names = there.map((p) => !big && p.m === me.id ? "you" : p.name || "a friend").join(", ");
     line.textContent = [screen && game.words.screen, names && `${playing ? game.words.playing : screen === false ? game.words.noScreen : game.words.here}: ${names}`, back && !there.some((p) => p.m === me.id) && game.words.kept].filter(Boolean).join(". ");
     line.hidden = !line.textContent;
-    play.textContent = back ? "Return" : !there.length && !screen ? "Play" : there.length < game.seats && (phone || screen === undefined) ? "Join" : screen === false ? "Play" : "Open";
+    play.textContent = big ? "Open" : back ? "Return" : !there.length && !screen ? "Play" : there.length < game.seats && (phone || screen === undefined) ? "Join" : screen === false ? "Play" : "Open";
   }
   function choose(person) {
-    me = { id: person.id, name: person.name }; choosing = false;
+    me = person.screen ? SCREEN : { id: person.id, name: person.name }; choosing = false;
     store.set("me", { key, ...me });
     $("whoSays").textContent = ""; $("name").value = "";
     draw(); scrollTo(0, 0); refresh();
@@ -117,7 +127,7 @@ import { roomOf } from "./room.js";
       if (r.status === 404) return leave("This group link no longer works. Ask your friends for a new one. You can still play the games below.");
       if (!r.ok) throw r.status;
       const d = await r.json();
-      if (d.people) { people = d.people; reached = true; store.set("group", key); const p = me && people.find((q) => q.id === me.id); if (me && !p) me = null; else if (p) me = { id: p.id, name: p.name }; }
+      if (d.people) { people = d.people; reached = true; store.set("group", key); const p = me && people.find((q) => q.id === me.id); if (me && !p && !me.screen) me = null; else if (p) me = { id: p.id, name: p.name }; }
       tables = d.tables; failed = 0;
       $("says").textContent = ""; $("says").hidden = true;
     } catch {
@@ -135,7 +145,7 @@ import { roomOf } from "./room.js";
     key = from; people = []; tables = {}; rooms = {}; reached = false; choosing = false;
     for (const game of GAMES) if (game.ownRoom) roomOf(game.table, from).then((room) => { if (key === from) { rooms[game.table] = room; draw(); } }, () => {}); // without it, the card is the ordinary link
     const saved = store.get("me");
-    me = saved?.key === key ? { id: saved.id, name: saved.name } : null;
+    me = saved?.key !== key ? null : saved.screen ? SCREEN : { id: saved.id, name: saved.name };
     draw(); refresh();
   }
   async function share(button, link, text) {
@@ -153,6 +163,7 @@ import { roomOf } from "./room.js";
   }
 
   $("me").addEventListener("click", () => { choosing = true; reached = true; draw(); api("group").then((r) => r.ok ? r.json() : null).then((d) => { if (d) { people = d.people; draw(); } }).catch(() => {}); scrollTo(0, 0); });
+  $("isScreen").addEventListener("click", () => choose(SCREEN));
   $("leave").addEventListener("click", () => leave());
   $("typed").addEventListener("submit", async (e) => {
     e.preventDefault();
