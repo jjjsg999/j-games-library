@@ -3,6 +3,17 @@
 // Optional: note: "Test version" puts a small label on the cover.
 const GAMES = [
   {
+    name: "何家雀王大賽",
+    also: "Family Mahjong Championship", // an optional second line, here the English name
+    link: "https://home-mahjong.jjjsg999.workers.dev",
+    cover: "covers/family-mahjong.webp",
+    alt: "Mahjong tiles on a green table, led by a sparrow tile wearing a gold crown",
+    pitch: "Hong Kong mahjong around one table, wherever you are.",
+    players: "4 players, a phone each",
+    color: "#8a1a27",
+    button: "#f6c453",
+  },
+  {
     name: "Happy Valley",
     link: "https://happy-valley.jjjsg999.workers.dev",
     cover: "covers/happy-valley.webp",

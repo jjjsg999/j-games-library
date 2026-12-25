@@ -17,4 +17,6 @@ Plain files in `public/`, with no build step and no server code. Because of that
 
 This repository is public, so keep private notes out of it.
 
-Fonts: Dela Gothic One and M PLUS Rounded 1c, both under the SIL Open Font License.
+A Chinese title shows in LXGW WenKai TC, but `public/fonts/kai-titles.woff2` holds only the characters used so far. For new ones, make it again with `pyftsubset`, or the phone uses its own Chinese font.
+
+Fonts: Dela Gothic One, M PLUS Rounded 1c and LXGW WenKai TC, all under the SIL Open Font License.
