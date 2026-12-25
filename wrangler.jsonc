@@ -13,6 +13,7 @@
   // Private lines to the games, inside the same Cloudflare account. Publish the game first: "Library" must exist there.
   "services": [
     { "binding": "MAHJONG", "service": "home-mahjong", "entrypoint": "Library" },
-    { "binding": "HAPPY_VALLEY", "service": "happy-valley", "entrypoint": "Library" }
+    { "binding": "HAPPY_VALLEY", "service": "happy-valley", "entrypoint": "Library" },
+    { "binding": "LEGENDS", "service": "legends-abroad", "entrypoint": "Library" }
   ]
 }

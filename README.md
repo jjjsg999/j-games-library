@@ -13,13 +13,15 @@ The menu page for our web games: https://j-games-library.jjjsg999.workers.dev
 
 To remove or reorder games, delete or move their blocks.
 
-## Give a game a group table
-Mahjong and Happy Valley have one; the others don't yet. The game must be in the same Cloudflare account, and needs:
-1. A permanent room for each group, found from the group's key. The first person in opens it and the rest join. A link that goes straight in, like mahjong's `/#g.<key>.<person>`.
-2. A `Library` entrypoint with `table(key)`, which says who is there. See `src/worker/index.js` in `Happy-Valley`. A game that keeps results by person, as mahjong does, also needs `names(key)` and `sync(key, people)`.
-3. Here: a line in `services` in `wrangler.jsonc`, one in `GAMES` in `src/worker.js` (and in `KEEPERS` if it keeps names), and `table`, `groupLink`, `seats` and `words` in `public/games.js`. `screenLink` adds a big-screen button on computers.
+## Give a game a group room
+Mahjong, Happy Valley and Legends Abroad have one. Each game is changed in its own repository and its own chat; only the library is changed here. The game must be in the same Cloudflare account, and needs:
+1. **A permanent room, found by a name of 24 characters (0-9, a-f)** that the library sends. The first person in opens it and the rest join. `/#r.<room>.<number>.<name>` goes straight in as that person. `/#r.<room>` is for guests and for the game's QR code, and asks who they are.
+2. **A `Library` class (WorkerEntrypoint) with one method, `table(room)`.** It only looks, and answers `{ phase: "lobby" | "play", people: [{ m: number | null, name }], seated: [numbers with a place in the running game] }`, and `screen: true | false` if the game is played on a big screen. Helpers stay outside the class, because the library can call every method in it.
+3. Here: a line in `services` in `wrangler.jsonc`, one in `GAMES` in `src/worker.js` with `ownRoom: true`, and `table`, `ownRoom`, `groupLink`, `seats` and `words` in `public/games.js`.
 
-Publish the game first, then the library.
+**Never send a game the group's key.** The key opens the group's names and mahjong record, and whatever a game knows can end up in its QR code. The room's name comes from `public/room.js`: a different one for every game, and it cannot be turned back into the key. Mahjong (which keeps the names and the record, through `names` and `sync`) and Happy Valley came before this and are sent the key; both keep it out of everything they share.
+
+Publish the game first, then the library: Cloudflare refuses the library if a game it is connected to has no `Library` class yet.
 
 ## The library depends on the games, never the other way round
 - A game must work fully with this library switched off or broken: its own address, codes, QR codes and links. No game calls the library.
@@ -36,7 +38,7 @@ Each group has its own names and its own key. A key the library hasn't seen is l
 
 - Project name in Cloudflare: `j-games-library`. It must match `name` in `wrangler.jsonc`.
 - Build command: none. Deploy command: `npx wrangler deploy`.
-- Tests: `npm test`, then `python3 tests/phones.py` (mahjong) and `python3 tests/valley.py` (Happy Valley) with the servers named at the top of each file running.
+- Tests: `npm test`, then `python3 tests/phones.py` (mahjong), `tests/valley.py` (Happy Valley) and `tests/legends.py` (Legends Abroad) with the servers named at the top of each file running.
 
 ## Going back
 Every game can go back to exactly how it was before group links, in any order and one at a time.

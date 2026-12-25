@@ -36,6 +36,12 @@ const GAMES = [
   {
     name: "Legends Abroad",
     link: "https://legends-abroad.jjjsg999.workers.dev",
+    table: "legends",
+    ownRoom: true, // it is sent the name of the group's room there, never the group's key
+    // the fight is on a computer, and the phones are the controllers
+    groupLink: (room, me, phone) => `https://legends-abroad.jjjsg999.workers.dev/` + (phone ? `pad#r.${room}.${me.id}.${encodeURIComponent(me.name)}` : `screen#r.${room}`),
+    seats: 4,
+    words: { here: "Here now", screen: "The big screen is on", noScreen: "Waiting for the big screen" },
     cover: "covers/legends-abroad.webp",
     alt: "A kung fu fighter in a white jacket, palms open, surrounded by boxers, archers and wizards on a rooftop court",
     pitch: "Pick your fighter and take on everyone on the roof.",

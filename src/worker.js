@@ -2,11 +2,13 @@
 // passes them on to the games, and asks each game who is at the group's table.
 import { DurableObject } from 'cloudflare:workers';
 import { Group as Book, KEY } from './group.js';
+import { roomOf } from '../public/room.js';
 
 // Games that have a group table. The names here are the ones used in public/games.js.
-const GAMES = { mahjong: env => env.MAHJONG, valley: env => env.HAPPY_VALLEY };
+// ownRoom: the game is asked by the name of the group's room there, and never sees the group's key. The first two came before that and use the key.
+const GAMES = { mahjong: { at: env => env.MAHJONG }, valley: { at: env => env.HAPPY_VALLEY }, legends: { at: env => env.LEGENDS, ownRoom: true } };
 // Of those, the ones that keep the group's names themselves. The others are given a name when somebody goes in.
-const KEEPERS = ['mahjong'].map(id => [id, GAMES[id]]);
+const KEEPERS = ['mahjong'].map(id => [id, GAMES[id].at]);
 
 export class Group extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.book = new Book(ctx.storage.sql); }
@@ -22,7 +24,7 @@ export class Group extends DurableObject {
 }
 
 const say = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
-const tables = async (env, key) => Object.fromEntries(await Promise.all(Object.entries(GAMES).map(async ([id, at]) => { try { return [id, await at(env).table(key)]; } catch { return [id, null]; } })));
+const tables = async (env, key) => Object.fromEntries(await Promise.all(Object.entries(GAMES).map(async ([id, { at, ownRoom }]) => { try { return [id, await at(env).table(ownRoom ? await roomOf(id, key) : key)]; } catch { return [id, null]; } })));
 
 export default {
   async fetch(req, env) {

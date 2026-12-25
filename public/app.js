@@ -1,5 +1,6 @@
 // Draws the cards. With a group's private link (#g.key) it also asks who you are, shows who is at each group table, and sends you
 // straight to it. Without one it is the plain public page and never talks to the server.
+import { roomOf } from "./room.js";
 {
   const $ = (id) => document.getElementById(id);
   const make = (tag, className, text) => {
@@ -47,7 +48,8 @@
 
   /* ---- the group ---- */
   const KEY = /^#g\.([a-z0-9]{12})$/;
-  let key = null, me = null, people = [], tables = {}, choosing = false, timer = 0, reached = false, failed = 0, touched = Date.now();
+  const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
+  let key = null, me = null, people = [], tables = {}, rooms = {}, choosing = false, timer = 0, reached = false, failed = 0, touched = Date.now();
   // How often to ask who is there. All the games share one daily allowance at Cloudflare, so a page that is only lying open, or that gets no answer, asks less and less.
   const wait = () => failed ? Math.min(4000 * 2 ** (failed - 1), 120000) : Date.now() - touched > 300000 ? 60000 : 10000;
   const groupLink = () => `${location.origin}${location.pathname}#g.${key}`;
@@ -77,18 +79,19 @@
     $("leave").hidden = !me;
   }
   function drawCard(game, { link, there: line, play, tv, shown }) {
-    const mine = me && game.table;
-    link.href = mine ? game.groupLink(key, me) : game.link;
+    const room = game.ownRoom ? rooms[game.table] : key, mine = me && game.table && room;
+    link.href = mine ? game.groupLink(room, me, phone) : game.link;
     if (tv) { tv.hidden = !mine; if (mine) tv.href = game.screenLink(key); else tv.removeAttribute("href"); }
     const now = mine ? tables[game.table] : null, there = now?.people ?? [], playing = now?.phase === "play";
     const back = playing && now.seated.includes(me?.id); // a match with a seat of mine in it
-    const state = JSON.stringify([!!mine, there, playing, back]);
+    const screen = now?.screen; // only for a game that is played on a big screen: whether it is open
+    const state = JSON.stringify([!!mine, there, playing, back, screen]);
     if (shown === state) return;
     cards.get(game).shown = state;
     const names = there.map((p) => p.m === me.id ? "you" : p.name || "a friend").join(", ");
-    line.textContent = [names && `${playing ? game.words.playing : game.words.here}: ${names}`, back && !there.some((p) => p.m === me.id) && game.words.kept].filter(Boolean).join(". ");
+    line.textContent = [screen && game.words.screen, names && `${playing ? game.words.playing : screen === false ? game.words.noScreen : game.words.here}: ${names}`, back && !there.some((p) => p.m === me.id) && game.words.kept].filter(Boolean).join(". ");
     line.hidden = !line.textContent;
-    play.textContent = back ? "Return" : !there.length ? "Play" : there.length < game.seats ? "Join" : "Open";
+    play.textContent = back ? "Return" : !there.length && !screen ? "Play" : there.length < game.seats && (phone || screen === undefined) ? "Join" : screen === false ? "Play" : "Open";
   }
   function choose(person) {
     me = { id: person.id, name: person.name }; choosing = false;
@@ -98,7 +101,7 @@
   }
   function leave(message = "") {
     store.set("group", null); store.set("me", null);
-    key = me = null; people = []; tables = {}; choosing = reached = false;
+    key = me = null; people = []; tables = {}; rooms = {}; choosing = reached = false;
     if (location.hash) history.replaceState(null, "", location.pathname);
     $("says").textContent = message; $("says").hidden = !message;
     clearTimeout(timer); draw();
@@ -129,7 +132,8 @@
   function arrive() {
     const from = location.hash.match(KEY)?.[1] ?? store.get("group");
     if (!from || from === key) return;
-    key = from; people = []; tables = {}; reached = false; choosing = false;
+    key = from; people = []; tables = {}; rooms = {}; reached = false; choosing = false;
+    for (const game of GAMES) if (game.ownRoom) roomOf(game.table, from).then((room) => { if (key === from) { rooms[game.table] = room; draw(); } }, () => {}); // without it, the card is the ordinary link
     const saved = store.get("me");
     me = saved?.key === key ? { id: saved.id, name: saved.name } : null;
     draw(); refresh();
