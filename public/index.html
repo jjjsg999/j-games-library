@@ -48,32 +48,6 @@ h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 22px; }
 .card:active { transform: scale(0.985); }
 .card:has(a:focus-visible) { outline: 4px solid var(--ink); outline-offset: 4px; }
 h2 a:focus-visible { outline: none; }
-/* ---- a group's private page ---- */
-[hidden] { display: none !important; }
-button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible, input:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
-#me { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 5px 18px 5px 6px; border: 0; border-radius: 99px; background: #fff; font-weight: 800; }
-#me small { font-weight: 500; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
-.dot { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--who); color: #fff; font-size: 18px; font-weight: 800; }
-#who { max-width: 720px; }
-#who h2 { font-size: clamp(27px, 4vw, 38px); margin-bottom: 18px; text-wrap: balance; }
-#who h2 span { display: block; font-family: Rounded, "PingFang HK", "Noto Sans HK", sans-serif; font-weight: 800; }
-#people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 14px; }
-#people button { min-height: 84px; padding: 12px 16px; border: 0; border-radius: 22px; background: var(--who); color: #fff; font-size: 28px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
-#people button:active { transform: scale(0.97); }
-#typed { margin-top: 24px; }
-#typed label { font-weight: 800; }
-#typed div { display: flex; gap: 10px; margin-top: 8px; max-width: 460px; }
-#typed input { flex: 1; min-height: 54px; padding: 0 18px; border: 0; border-radius: 16px; background: #fff; color: var(--ink); font: inherit; font-size: 19px; }
-#typed button, #shareGroup { min-height: 54px; padding: 0 26px; border: 0; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 800; }
-#whoSays:not(:empty), #says { margin-top: 14px; font-weight: 800; }
-#says { margin: 0 0 20px; }
-.plain { min-height: 48px; padding: 0 4px; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
-#leave { margin-top: 20px; }
-.there { margin: -4px 0 14px; padding: 9px 14px; border-radius: 12px; background: #ffffff26; font-weight: 800; line-height: 1.35; }
-#share { margin-top: clamp(26px, 4vw, 44px); }
-#share p { max-width: 620px; }
-#share div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; margin-top: 12px; }
 @media (hover: hover) { .card:hover .play { background: #fff; } }
 </style>
 </head>
@@ -81,27 +55,40 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--ink); outli
 <div class="page">
   <header>
     <h1>J Games Library</h1>
-    <p id="tagline">Pick a game and play. Nothing to install.</p>
-    <button id="me" hidden></button>
+    <p>Pick a game and play. Nothing to install.</p>
   </header>
-  <main>
-    <section id="who" aria-labelledby="ask" hidden>
-      <h2 id="ask"><span lang="zh-HK">你是哪位？</span> Who are you?</h2>
-      <div id="people"></div>
-      <form id="typed"><label for="name" id="nameLabel"></label><div><input id="name" maxlength="12" autocomplete="off" enterkeyhint="go"><button>Join</button></div></form>
-      <p id="whoSays" role="status"></p>
-      <button id="leave" class="plain" hidden>Leave this group on this device</button>
-    </section>
-    <p id="says" role="status" hidden></p>
-    <ul id="games"></ul>
-  </main>
-  <footer id="share" hidden>
-    <p>This page is your group’s own. Share it only with people you play with.</p>
-    <div><button id="shareGroup">Share with your group</button><button id="sharePublic" class="plain">Copy the public link</button></div>
-  </footer>
+  <main><ul id="games"></ul></main>
 </div>
 <noscript><p style="padding: 0 16px 32px">This page needs JavaScript to show the games.</p></noscript>
 <script src="games.js"></script>
-<script src="app.js"></script>
+<script>
+{
+  const make = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  };
+  document.getElementById("games").append(...GAMES.map((game) => {
+    const item = make("li"), card = make("article", "card"), body = make("div", "body");
+    card.style.setProperty("--color", game.color);
+    card.style.setProperty("--button", game.button);
+    const cover = make("img");
+    cover.src = game.cover; cover.alt = game.alt; cover.width = 1200; cover.height = 750;
+    const title = make("h2"), link = make("a", "", game.name);
+    link.href = game.link;
+    if (/[\u3400-\u9fff]/.test(game.name)) title.lang = "zh-HK";
+    title.append(link);
+    const foot = make("div", "foot"), play = make("span", "play", "Play");
+    play.setAttribute("aria-hidden", "true"); // the whole card is the link
+    foot.append(make("p", "players", game.players), play);
+    body.append(title, ...(game.also ? [make("p", "also", game.also)] : []), make("p", "pitch", game.pitch), foot);
+    card.append(cover, body);
+    if (game.note) card.append(make("p", "note", game.note));
+    item.append(card);
+    return item;
+  }));
+}
+</script>
 </body>
 </html>
