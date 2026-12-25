@@ -26,7 +26,7 @@ button { cursor: pointer; }
 :is(button, input, a):focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 #all { display: grid; gap: 16px; align-items: start; }
 @media (min-width: 800px) { #all { grid-template-columns: 1fr 1fr; } }
-#list { display: grid; gap: 16px; }
+#list, #list + div { display: grid; gap: 16px; }
 section { background: #fff; border-radius: 22px; padding: 18px; }
 section.new { outline: 4px solid var(--ink); }
 .mode { margin: 4px 0 14px; }
