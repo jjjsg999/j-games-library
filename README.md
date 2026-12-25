@@ -39,8 +39,11 @@ Each group has its own names and its own key. A key the library hasn't seen is l
 - Tests: `npm test`, then `python3 tests/phones.py` (mahjong) and `python3 tests/valley.py` (Happy Valley) with the servers named at the top of each file running.
 
 ## Going back
-- `backup-2026-12-25-before-library` in this repository, `home-mahjong` and `Happy-Valley` is the version from before group links. Pushing it to `main` puts a game back.
-- For this library use `backup-plain-menu` instead: Cloudflare cannot go back past the version that added group storage, so this one is the earlier page on the present server part.
+Every game can go back to exactly how it was before group links, in any order and one at a time.
+- `home-mahjong` and `Happy-Valley`: the branch `backup-2026-12-25-before-library`.
+- This library: the branch `backup-plain-menu`, the earlier page on the present server part. Cloudflare cannot go back past the version that added group storage, so don't use `backup-2026-12-25-before-library` here.
+
+To put one back, publish its contents as a new version: `git push origin $(git commit-tree origin/BACKUP^{tree} -p origin/main -m "Go back"):main`. Mahjong's names and match record are stored apart from the code and stay as they are.
 
 A Chinese title shows in LXGW WenKai TC, but `public/fonts/kai-titles.woff2` holds only the characters used so far. For new ones, make it again with `pyftsubset`, or the phone uses its own Chinese font.
 
