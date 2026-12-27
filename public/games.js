@@ -2,6 +2,7 @@
 // To add one: put a 1200 x 750 picture in covers/, then copy a block below and change it.
 // Optional: note: "Test version" puts a small label on the cover.
 // screenLink: the game has a big screen that everyone looks at. It is sent the group's room and never a name, because a screen is nobody.
+// join: for a game with a big screen but no group room (no table): how phones get in, shown on the big screen's page.
 const GAMES = [
   {
     name: "何家雀王大賽",
@@ -33,6 +34,19 @@ const GAMES = [
     players: "1 to 4 players, a phone each",
     color: "#2c5a24", // the card
     button: "#ffd15c", // the Play button
+  },
+  {
+    name: "Island Resort", // called Sports Island in its own repository (sport-island) until it is renamed there
+    link: "https://sport-island.jjjsg999.workers.dev",
+    // No group room yet, so everyone gets the plain link. It is played on a big screen, so a big screen shows it too: there it says how phones join
+    screenLink: () => "https://sport-island.jjjsg999.workers.dev",
+    join: "Phones join by scanning its code",
+    cover: "covers/island-resort.webp",
+    alt: "A tennis player swinging at the ball on a grass court beside Victoria Harbour, with the Hong Kong skyline behind",
+    pitch: "Swing your phone to play tennis beside the harbour.",
+    players: "1 to 4 players on a PC, phones as rackets",
+    color: "#006570",
+    button: "#dcea4e",
   },
   {
     name: "Legends Abroad",

@@ -13,7 +13,7 @@ with sync_playwright() as p:
 
     # the public page is as before, and stays away from the server
     q = phone(); calls = []; q.on('request', lambda r: '/api/' in r.url and calls.append(r.url)); q.goto(LIB); q.wait_for_timeout(700)
-    ok('public page: five games, no question, no server calls', q.locator('#games li').count() == 5 and q.is_visible('#games') and q.is_hidden('#who') and not calls and q.get_attribute('#games li:first-child h2 a', 'href') == LIVE)
+    ok('public page: six games, no question, no server calls', q.locator('#games li').count() == 6 and q.is_visible('#games') and q.is_hidden('#who') and not calls and q.get_attribute('#games li:first-child h2 a', 'href') == LIVE)
     q.goto('about:blank'); q.goto(LIB + '/#g.zzzzzzzzzzzz'); q.wait_for_selector('#says:not([hidden])'); q.wait_for_function("document.querySelector('#says').textContent.includes('no longer works')"); ok('a wrong link says so and still shows the games', q.is_visible('#games') and '#' not in q.url)
 
     # the family list mahjong already has

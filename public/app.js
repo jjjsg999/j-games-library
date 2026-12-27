@@ -120,11 +120,12 @@ import { roomOf } from "./room.js";
     const now = mine ? tables[game.table] : null, there = now?.people ?? [], playing = now?.phase === "play";
     const back = !big && playing && now.seated.includes(me?.id); // a match with a seat of mine in it
     const screen = now?.screen; // only for a game that is played on a big screen: whether it is open
+    const join = big && !game.table && game.join; // no group room there: say how the phones get in
     const state = JSON.stringify([!!mine, big, there, playing, back, screen]);
     if (shown === state) return;
     cards.get(game).shown = state;
     const names = there.map((p) => !big && p.m === me.id ? "you" : p.name || "a friend").join(", ");
-    line.textContent = [screen && game.words.screen, names && `${playing ? game.words.playing : screen === false ? game.words.noScreen : game.words.here}: ${names}`, back && !there.some((p) => p.m === me.id) && game.words.kept].filter(Boolean).join(". ");
+    line.textContent = join || [screen && game.words.screen, names && `${playing ? game.words.playing : screen === false ? game.words.noScreen : game.words.here}: ${names}`, back && !there.some((p) => p.m === me.id) && game.words.kept].filter(Boolean).join(". ");
     line.hidden = !line.textContent;
     play.textContent = big ? "Open" : back ? "Return" : !there.length && !screen ? "Play" : there.length < game.seats && (phone || screen === undefined) ? "Join" : screen === false ? "Play" : "Open";
   }

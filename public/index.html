@@ -87,13 +87,14 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--ink); outli
 #device { display: flex; flex-wrap: wrap; gap: 10px 12px; }
 #me svg { width: 30px; margin-left: 9px; }
 #how { margin-bottom: 20px; font-size: clamp(17px, 2.2vh, 24px); }
-/* The big screen is looked at from the sofa: two cards as large as the height allows, with nothing below the edge. 268vh - 725px is the width at which both still fit */
+/* The big screen is looked at from the sofa: its cards in one row, as large as the height allows, with nothing below the edge. 402vh - 1080px is the width at which three still fit */
 .big header { margin-bottom: 12px; column-gap: 24px; }
 @media (min-width: 640px) {
-  .big .page { max-width: clamp(640px, 268vh - 725px + 2 * clamp(16px, 4vw, 56px), 1480px); padding-block: clamp(20px, 4vh, 56px); }
+  .big .page { max-width: clamp(640px, 402vh - 1080px + 2 * clamp(16px, 4vw, 56px), 1480px); padding-block: clamp(20px, 4vh, 56px); }
   .big h1 { font-size: clamp(34px, 8vh, 92px); }
   .big #games { --row: 2; }
 }
+@media (min-width: 900px) { .big #games { --row: 3; } }
 .big .card:has(.there:not([hidden])) .pitch { display: none; } /* who is there takes its line, so that the card stays as tall */
 .big .there { margin-top: 8px; }
 @media (max-height: 600px) { .big .pitch { display: none; } .big .body { padding-block: 12px 14px; } .big .foot { padding-top: 10px; } .big .there { padding-block: 6px; margin-bottom: 0; font-size: 15px; } }

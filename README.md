@@ -23,6 +23,8 @@ The page's key is not in this repository, only its SHA-256, as `ADMIN` in `wrang
 
 To remove or reorder games, delete or move their blocks.
 
+A game that is played on a big screen but has no group room yet (Island Resort) gets `screenLink` with its plain address, so that the big screen's page shows it, and `join`, which says there how phones get in. The link preview picture, `public/share.jpg`, shows every cover: make it again when a game is added.
+
 ## Give a game a group room
 Mahjong, Happy Valley, Legends Abroad and Tanks at Teatime have one. Each game is changed in its own repository and its own chat; only the library is changed here. The game must be in the same Cloudflare account, and needs:
 1. **A permanent room, found by a name of 24 characters (0-9, a-f)** that the library sends. The first person in opens it and the rest join. `/#r.<room>.<number>.<name>` goes straight in as that person. `/#r.<room>` is for guests and for the game's QR code, and asks who they are.
