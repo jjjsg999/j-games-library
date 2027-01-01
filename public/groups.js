@@ -40,16 +40,6 @@ function whoCanJoin(open, changed) {
   return box;
 }
 
-// What a group gets besides the games. Nobody has it until the owner switches it on
-function alsoShow(cards, changed) {
-  const box = make("fieldset"), row = make("label", "opt"), input = make("input"), text = make("span", "", "E-cards 製作賀卡");
-  input.type = "checkbox"; input.checked = !!cards;
-  input.addEventListener("change", () => changed(input.checked));
-  row.append(input, text, make("small", "", "Puts the card-making page first on this group’s library. Each phone must also open its owner’s private card link once."));
-  box.append(make("legend", "", "Also show"), row);
-  return box;
-}
-
 function draw() {
   $("list").replaceChildren(...groups.map(drawGroup));
   $("list").hidden = !groups.length;
@@ -61,7 +51,7 @@ function drawGroup(g) {
   const box = make("section", g.key === fresh ? "new" : ""), says = make("p", "says"), link = `${location.origin}/#g.${g.key}`;
   says.setAttribute("role", "status");
   const run = async (body) => { try { await api({ key: g.key, ...body }); draw(); } catch (e) { says.textContent = wrong(e); } };
-  box.append(make("h2", "", g.name || "Group"), make("p", "mode", g.closed ? "Closed. Its link does not work." : (g.open ? "Everyone types their own name" : "Only the names you list") + (g.cards ? ". E-cards shown" : "")));
+  box.append(make("h2", "", g.name || "Group"), make("p", "mode", g.closed ? "Closed. Its link does not work." : g.open ? "Everyone types their own name" : "Only the names you list"));
   if (g.people.length) {
     const chips = make("ul", "chips");
     for (const p of g.people) {
@@ -105,7 +95,6 @@ function drawPanel(g, run) {
   panel.append(
     line("Add a name", "Add", 12, "", (person) => person && run({ do: "add", person })),
     whoCanJoin(g.open, (open) => run({ do: "change", open })),
-    alsoShow(g.cards, (cards) => run({ do: "change", cards })),
     line("Name of the group", "Save", 24, g.name, (name) => run({ do: "change", name })),
   );
   const shut = make("button", "plain", g.closed ? "Open this group again" : "Close this group");

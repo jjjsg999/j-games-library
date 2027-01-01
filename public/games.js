@@ -3,21 +3,19 @@
 // Optional: note: "Test version" puts a small label on the cover.
 // screenLink: the game has a big screen that everyone looks at. It is sent the group's room and never a name, because a screen is nobody.
 // join: for a game with a big screen but no group room (no table): how phones get in, shown on the big screen's page.
-// only: "cards" shows the card only to groups that the owner has switched it on for, on My groups. Nobody else sees it.
 // go: what its button says instead of Play.
 const GAMES = [
   {
-    // Not a game: the page where the family makes greeting cards (repository virtual-e-cards). It is a plain link that carries no name.
-    // Each phone opens it with its owner's private card link once, and that page then knows who is sending, by their name there.
+    // Not a game: the page where greeting cards are made (repository virtual-e-cards). It is a plain link, the same for everybody, and carries no name.
+    // A phone that has opened its owner's private card link once goes straight in, under that person's name there. Anybody else gets a sample card to play.
     name: "E-cards",
     also: "製作賀卡",
     link: "https://virtual-e-cards.jjjsg999.workers.dev/create/",
-    only: "cards",
-    go: "Make",
+    go: "Open",
     cover: "covers/e-cards.webp",
     alt: "Two greeting cards side by side: a Christmas tree in the snow, and three sheep in front of a rising sun",
     pitch: "Put someone’s name on a card and send it on WhatsApp.",
-    players: "First time on this phone? Open your private card link once",
+    players: "Make cards with your private link, or play a sample",
     color: "#a2341c",
     button: "#ffe08a",
   },

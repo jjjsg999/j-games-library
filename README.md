@@ -12,8 +12,6 @@ The menu page for our web games: https://j-games-library.jjjsg999.workers.dev
 - **Everyone types their own name:** for friends.
 - **Only the names you list:** for family. The server refuses any other name.
 
-**E-cards** is a switch for each group, off until the owner turns it on under Change. That group then has the card-making page (repository `virtual-e-cards`) first on its library. It is a plain link and carries no name: each phone opens its owner's private card link once, and the card page then fills in that person's name as it stands on its own list. So the names here and there can differ, and whoever only has the group's link cannot make cards.
-
 A device that has opened it remembers it, and then shows **My groups** at the foot of the library. A group can be closed and opened again. A removed name stays in mahjong's own list and results, and is the same person if it comes back. A phone that is in several groups remembers its name in each, and shows them at the top.
 
 The page's key is not in this repository, only its SHA-256, as `ADMIN` in `wrangler.jsonc`. For a new key, make 26 random characters (a-z, 0-9) and put their SHA-256 there; the old link stops working. There is no way yet to give a group a new link: mahjong files its record under the old one.
@@ -23,9 +21,11 @@ The page's key is not in this repository, only its SHA-256, as `ADMIN` in `wrang
 2. In `public/games.js`, copy one block, paste it where the game should appear, and change its name, link, cover, words and colours.
 3. Push to `main`. Cloudflare publishes it by itself.
 
-To remove or reorder games, delete or move their blocks. `only: "cards"` keeps a card off the page, except for groups with that switch on.
+To remove or reorder games, delete or move their blocks. Their place on the page is also at the top of `tests/phones.py`, `tests/valley.py`, `tests/legends.py` and `tests/tanks.py`.
 
 A game that is played on a big screen but has no group room yet (Island Resort) gets `screenLink` with its plain address, so that the big screen's page shows it, and `join`, which says there how phones get in. The link preview picture, `public/share.jpg`, shows every cover: make it again when a game is added.
+
+**E-cards** is not a game but the page where greeting cards are made (repository `virtual-e-cards`). Its card is a plain link, the same on the public page and for every group, and carries no name. Whoever has opened their private card link on that phone goes straight in, under the name on that page's own list, which can differ from the name here. Anybody else gets a sample card to play.
 
 ## Give a game a group room
 Mahjong, Happy Valley, Legends Abroad and Tanks at Teatime have one. Each game is changed in its own repository and its own chat; only the library is changed here. The game must be in the same Cloudflare account, and needs:

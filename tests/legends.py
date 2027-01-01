@@ -4,7 +4,7 @@ import os, re, sys
 from playwright.sync_api import sync_playwright
 LIB, MJ, LA, LIVE = 'http://127.0.0.1:8790', 'http://127.0.0.1:8787', 'http://127.0.0.1:8789', 'https://legends-abroad.jjjsg999.workers.dev'
 OUT = os.environ.get('OUT', '/tmp'); NAMES = ['阿何', '芳姨', '阿傑', '波叔']; errs = []; ok = lambda what, cond: (print(('ok   ' if cond else 'FAIL ') + what, flush=True), errs.append(what) if not cond else None)
-CARD = '#games li:nth-child(4) '
+CARD = '#games li:nth-child(5) '
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
     def page(w, h, touch):

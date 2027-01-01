@@ -20,7 +20,7 @@ export class Group extends DurableObject {
   }
   async tell(key) { for (const [id, at] of KEEPERS) if (!this.book.toldAll(id)) { const p = this.book.everyone(); try { if (await at(this.env).sync(key, p)) this.book.told(id, p.length); } catch (e) { console.log(id, 'was not told the names yet:', e?.message); } } }
   // For whoever has the group's link
-  async look(key) { if (!await this.open(key) || this.book.about().closed) return null; await this.tell(key); const { name, open, cards } = this.book.about(); return { name, open, cards, people: this.book.people() }; }
+  async look(key) { if (!await this.open(key) || this.book.about().closed) return null; await this.tell(key); const { name, open } = this.book.about(); return { name, open, people: this.book.people() }; }
   async join(key, name) { if (!await this.open(key) || this.book.about().closed) return null; const p = this.book.join(name); if (p) await this.tell(key); return { person: p, people: this.book.people() }; }
   // For the owner, on the My groups page
   make(about, names) { if (!this.book.create([])) return false; this.book.set(about); for (const n of names) this.book.join(n, true); return true; }
@@ -48,7 +48,7 @@ async function mine(req, env) {
   const register = object(env, REGISTER), keys = await register.keys();
   if (req.method === 'POST') {
     const text = await req.text(); let m = null; try { m = text.length < 4000 && JSON.parse(text); } catch {} if (!m || typeof m !== 'object') return say({ error: 'message' }, 400);
-    const about = { name: m.name, open: m.open, closed: m.closed, cards: m.cards }, names = (Array.isArray(m.names) ? m.names : []).map(n => clean(n)).filter(Boolean), titled = !!clean(m.name, TITLE_MAX);
+    const about = { name: m.name, open: m.open, closed: m.closed }, names = (Array.isArray(m.names) ? m.names : []).map(n => clean(n)).filter(Boolean), titled = !!clean(m.name, TITLE_MAX);
     if (m.do === 'create') {
       if (!titled) return say({ error: 'title' }, 400); if (m.open !== true && !names.length) return say({ error: 'names' }, 400);
       if (keys.length >= GROUPS_MAX) return say({ error: 'full' }, 400);
