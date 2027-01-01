@@ -25,7 +25,7 @@ To remove or reorder games, delete or move their blocks. Their place on the page
 
 A game that is played on a big screen but has no group room yet (Island Resort) gets `screenLink` with its plain address, so that the big screen's page shows it, and `join`, which says there how phones get in. The link preview picture, `public/share.jpg`, shows every cover: make it again when a game is added.
 
-**E-cards** is not a game but the page where greeting cards are made (repository `virtual-e-cards`). Its card is a plain link, the same on the public page and for every group, and carries no name. Whoever has opened their private card link on that phone goes straight in, under the name on that page's own list, which can differ from the name here. Anybody else gets a sample card to play.
+**E-cards** is not a game but the page where greeting cards are made (repository `virtual-e-cards`). On the public page its card is a plain link: whoever has opened their private card link in that browser goes in, anybody else gets a sample card to play. In a group it can open as the person chosen: in **My groups**, under **Change**, give a person the name that stands on their cards. A tap then fetches a pass from the card site (`POST /api/card`), which works once and for five minutes, and opens the page with it. Nobody needs a private link, and it works from a Home Screen icon too. Anyone with the group's link can choose any of these names, so do this only for groups you trust. The names are stored with the group, not in this repository, and the group's link does not show them. If the card site does not answer, the card opens as on the public page.
 
 ## Give a game a group room
 Mahjong, Happy Valley, Legends Abroad and Tanks at Teatime have one. Each game is changed in its own repository and its own chat; only the library is changed here. The game must be in the same Cloudflare account, and needs:
@@ -54,7 +54,7 @@ Each group is one storage object (`Group` in `src/worker.js`), and the owner's l
 
 - Project name in Cloudflare: `j-games-library`. It must match `name` in `wrangler.jsonc`.
 - Build command: none. Deploy command: `npx wrangler deploy`.
-- Tests: `npm test`, then `python3 tests/cards.py` (E-cards; needs only the library's own server), `tests/screen.py` (choosing the big screen), `tests/groups.py` (My groups), `tests/phones.py` (mahjong), `tests/valley.py` (Happy Valley), `tests/legends.py` (Legends Abroad) and `tests/tanks.py` (Tanks at Teatime) with the servers named at the top of each file running.
+- Tests: `npm test`, then `python3 tests/cards.py` (E-cards; needs only the library's own server), `tests/makers.py` (E-cards from a group; also needs `npm run dev` in `virtual-e-cards`), `tests/screen.py` (choosing the big screen), `tests/groups.py` (My groups), `tests/phones.py` (mahjong), `tests/valley.py` (Happy Valley), `tests/legends.py` (Legends Abroad) and `tests/tanks.py` (Tanks at Teatime) with the servers named at the top of each file running.
 
 ## Going back
 Every game can go back to exactly how it was before group links, in any order and one at a time.

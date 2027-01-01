@@ -9,11 +9,11 @@ const store = {
 const COLORS = ["#8a1a27", "#17507d", "#2c5a24", "#4b2a5e", "#0e4351", "#7a3d0c", "#5b1f4a"]; // the same colours as on the library's page
 const WRONG = {
   title: "Give the group a name.", names: "Type at least one name.", name: "That name can’t be added. A group has room for 30 names.",
-  full: "You have 20 groups, which is the most there can be.", none: "That group could not be found.",
+  full: "You have 20 groups, which is the most there can be.", none: "That group could not be found.", cards: "The e-cards did not take that. Their list may be full, or they did not answer. Nothing was changed.",
 };
 const wrong = (e) => WRONG[e?.message] ?? "That didn’t go through. Please try again.";
 
-let admin = null, groups = [], changing = "", fresh = "", sure = "", unsure = 0;
+let admin = null, groups = [], changing = "", fresh = "", sure = "", unsure = 0, noted = {};
 
 async function api(body) {
   const r = await fetch("/api/groups", { method: body ? "POST" : "GET", cache: "no-store", headers: { "X-Admin": admin }, ...(body && { body: JSON.stringify(body) }) });
@@ -97,6 +97,19 @@ function drawPanel(g, run) {
     whoCanJoin(g.open, (open) => run({ do: "change", open })),
     line("Name of the group", "Save", 24, g.name, (name) => run({ do: "change", name })),
   );
+  if (g.people.length) { // who opens E-cards from this library without a private link, and under which name
+    const box = make("div", "cardnames");
+    box.append(make("h3", "", "E-cards 製作賀卡"), make("p", "", "Give a person the name that stands on their cards, and E-cards opens as that person from this library, with no private link. Anyone with this group’s link can choose any of these names."));
+    for (const p of g.people) {
+      const id = g.key + p.id, form = line(p.name, "Save", 40, g.cards?.[p.id] ?? "", async (name) => {
+        if (name === (g.cards?.[p.id] ?? "")) return;
+        try { const d = await api({ do: "card", key: g.key, id: p.id, name }); noted = { [id]: !d.card.name ? "Taken away. Their private link, if they have one, still works." : d.card.known ? `Saved. ${d.card.name} was already on your card makers list.` : `Saved. ${d.card.name} is new on your card makers list. If they were already there under another name, type that name here instead.` }; draw(); }
+        catch (e) { form.querySelector(".says").textContent = wrong(e); }
+      }), says = make("p", "says", noted[id]);
+      says.setAttribute("role", "status"); form.querySelector("input").placeholder = "No name yet"; form.append(says); box.append(form);
+    }
+    panel.append(box);
+  }
   const shut = make("button", "plain", g.closed ? "Open this group again" : "Close this group");
   let asked = false;
   shut.addEventListener("click", () => {

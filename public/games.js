@@ -6,8 +6,9 @@
 // go: what its button says instead of Play.
 const GAMES = [
   {
-    // Not a game: the page where greeting cards are made (repository virtual-e-cards). It is a plain link, the same for everybody, and carries no name.
-    // A phone that has opened its owner's private card link once goes straight in, under that person's name there. Anybody else gets a sample card to play.
+    // Not a game: the page where greeting cards are made (repository virtual-e-cards). On the public page it is a plain link: whoever has a private card link goes in, anybody else gets a sample card to play.
+    // In a group, somebody whom the owner has given a card name (My groups) goes straight in as that person, with a pass that works once.
+    pass: (pass) => `https://virtual-e-cards.jjjsg999.workers.dev/create/#pass.${pass}`,
     name: "E-cards",
     also: "製作賀卡",
     link: "https://virtual-e-cards.jjjsg999.workers.dev/create/",
@@ -16,6 +17,7 @@ const GAMES = [
     alt: "Two greeting cards side by side: a Christmas tree in the snow, and three sheep in front of a rising sun",
     pitch: "Put someone’s name on a card and send it on WhatsApp.",
     players: "Make cards with your private link, or play a sample",
+    ready: "Opens with your name filled in",
     color: "#a2341c",
     button: "#ffe08a",
   },

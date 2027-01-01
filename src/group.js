@@ -1,6 +1,6 @@
 // One group of players: the names in it, what the group is called, and whether people may add themselves. Each group has its own storage, found only by its long random key.
 // No Cloudflare code here, so Node can test it. `sql` is Cloudflare's SQL storage.
-export const KEY = /^[a-z0-9]{12}$/, NAME_MAX = 12, PEOPLE_MAX = 30, TITLE_MAX = 24, GROUPS_MAX = 20;
+export const KEY = /^[a-z0-9]{12}$/, NAME_MAX = 12, PEOPLE_MAX = 30, TITLE_MAX = 24, GROUPS_MAX = 20, CARD_MAX = 40;
 const EVER_MAX = 40; // mahjong keeps at most this many names for a group, and never drops one
 export const clean = (t, max = NAME_MAX) => [...String(t ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').replace(/\s+/g, ' ').trim()].slice(0, max).join('').trim();
 const same = t => t.normalize('NFKC').toLowerCase();
@@ -22,6 +22,7 @@ export class Group {
   extras() {
     this.sql.exec('CREATE TABLE IF NOT EXISTS about (what TEXT PRIMARY KEY, value TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS gone (id INTEGER PRIMARY KEY)'); // removed names. Kept, because a game's results may point to them, and so that the same name typed again is the same person
+    this.sql.exec('CREATE TABLE IF NOT EXISTS card (id INTEGER PRIMARY KEY, name TEXT NOT NULL)'); // who makes e-cards without a private link, and under which name there. Only the owner fills this in
   }
   // name: what the group is called. open: people may type a name of their own. closed: its link does not work
   about() { const a = this.exists ? Object.fromEntries(this.all('SELECT what, value FROM about').map(r => [r.what, r.value])) : {}; return { name: a.name ?? '', open: a.open !== 'no', closed: a.closed === 'yes' }; }
@@ -31,7 +32,9 @@ export class Group {
   }
   everyone() { return this.all('SELECT id, name FROM person ORDER BY id'); } // removed ones too
   people() { return this.exists ? this.all('SELECT id, name FROM person WHERE id NOT IN (SELECT id FROM gone) ORDER BY id') : null; }
-  remove(id) { if (!this.people()?.some(p => p.id === id)) return false; this.sql.exec('INSERT OR IGNORE INTO gone (id) VALUES (?)', id); return true; }
+  remove(id) { if (!this.people()?.some(p => p.id === id)) return false; this.sql.exec('INSERT OR IGNORE INTO gone (id) VALUES (?)', id); this.card(id, ''); return true; }
+  cards() { return this.exists ? Object.fromEntries(this.all('SELECT id, name FROM card WHERE id NOT IN (SELECT id FROM gone)').map(c => [c.id, c.name])) : {}; }
+  card(id, name) { if (name) this.sql.exec('INSERT OR REPLACE INTO card (id, name) VALUES (?, ?)', id, name); else this.sql.exec('DELETE FROM card WHERE id = ?', id); }
   // Someone typed a name. A name already in the group means that person; otherwise it joins the list, if people may add themselves.
   // byOwner: the owner adds it on the My groups page, which always works.
   join(name, byOwner = false) {

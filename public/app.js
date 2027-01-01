@@ -36,12 +36,13 @@ import { roomOf } from "./room.js";
     const foot = make("div", "foot"), there = make("p", "there"), play = make("span", "play", "Play");
     there.hidden = true;
     play.setAttribute("aria-hidden", "true"); // the whole card is the link
-    foot.append(make("p", "players", game.players), play);
+    const players = make("p", "players", game.players); foot.append(players, play);
+    if (game.pass) link.addEventListener("click", (e) => { if (!key || !me || me.screen || (reached && !makers.includes(me.id)) || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); goIn(game); });
     body.append(title, ...(game.also ? [make("p", "also", game.also)] : []), make("p", "pitch", game.pitch), there, foot);
     card.append(cover, body);
     if (game.note) card.append(make("p", "note", game.note));
     item.append(card);
-    cards.set(game, { item, link, there, play, shown: "" });
+    cards.set(game, { item, link, there, play, players, shown: "" });
     return item;
   }));
 
@@ -53,7 +54,7 @@ import { roomOf } from "./room.js";
   const KEY = /^#g\.([a-z0-9]{12})$/;
   const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
   // me: { id, name }, or SCREEN for a big screen, which is nobody: no person has the number 0
-  let key = null, title = "", open = true, me = null, people = [], tables = {}, rooms = {}, choosing = false, timer = 0, reached = false, failed = 0, touched = Date.now();
+  let key = null, title = "", open = true, me = null, makers = [], people = [], tables = {}, rooms = {}, choosing = false, timer = 0, reached = false, failed = 0, touched = Date.now();
   // How often to ask who is there. All the games share one daily allowance at Cloudflare, so a page that is only lying open, or that gets no answer, asks less and less.
   const wait = () => failed ? Math.min(4000 * 2 ** (failed - 1), 120000) : Date.now() - touched > 300000 ? 60000 : 10000;
   const groupLink = () => `${location.origin}${location.pathname}#g.${key}`;
@@ -112,7 +113,7 @@ import { roomOf } from "./room.js";
     $("nameLabel").textContent = people.length ? "Not on the list? Type your name" : "Type your name";
     $("leave").hidden = !me;
   }
-  function drawCard(game, { item, link, there: line, play, shown }) {
+  function drawCard(game, { item, link, there: line, play, players, shown }) {
     const room = game.ownRoom ? rooms[game.table] : key, mine = me && game.table && room, big = !!me?.screen;
     const asMe = mine && !big ? game.groupLink(room, me, phone) : null, asScreen = mine && game.screenLink ? game.screenLink(room) : null;
     item.hidden = big && !game.screenLink;
@@ -121,13 +122,22 @@ import { roomOf } from "./room.js";
     const back = !big && playing && now.seated.includes(me?.id); // a match with a seat of mine in it
     const screen = now?.screen; // only for a game that is played on a big screen: whether it is open
     const join = big && !game.table && game.join; // no group room there: say how the phones get in
-    const state = JSON.stringify([!!mine, big, there, playing, back, screen]);
+    const ready = !!game.ready && !!key && !!me && !big && makers.includes(me.id);
+    const state = JSON.stringify([!!mine, big, there, playing, back, screen, ready]);
     if (shown === state) return;
     cards.get(game).shown = state;
     const names = there.map((p) => !big && p.m === me.id ? "you" : p.name || "a friend").join(", ");
     line.textContent = join || [screen && game.words.screen, names && `${playing ? game.words.playing : screen === false ? game.words.noScreen : game.words.here}: ${names}`, back && !there.some((p) => p.m === me.id) && game.words.kept].filter(Boolean).join(". ");
     line.hidden = !line.textContent;
+    players.textContent = ready ? game.ready : game.players;
     play.textContent = game.go ?? (big ? "Open" : back ? "Return" : !there.length && !screen ? "Play" : there.length < game.seats && (phone || screen === undefined) ? "Join" : screen === false ? "Play" : "Open");
+  }
+  // E-cards open as the person chosen here. The pass is fetched at the tap, because it works once and only for a few minutes. Without one, it is the plain link.
+  let going = false;
+  async function goIn(game) {
+    if (going) return; going = true; const { play } = cards.get(game), label = play.textContent; play.textContent = "Opening…"; let to = game.link;
+    try { const r = await api("card", { method: "POST", body: JSON.stringify({ id: me.id }), signal: AbortSignal.timeout(6000) }), d = r.ok ? await r.json() : null; if (d?.pass) to = game.pass(d.pass); } catch {}
+    going = false; play.textContent = label; location.assign(to);
   }
   function choose(person) {
     me = person.screen ? SCREEN : { id: person.id, name: person.name }; choosing = false;
@@ -139,7 +149,7 @@ import { roomOf } from "./room.js";
   function leave(message = "") {
     const left = mine(); delete left[key];
     store.set("group", null); store.set("me", null); store.set("mine", Object.keys(left).length ? left : null);
-    key = me = null; title = ""; open = true; people = []; tables = {}; rooms = {}; choosing = reached = false;
+    key = me = null; title = ""; open = true; people = []; makers = []; tables = {}; rooms = {}; choosing = reached = false;
     if (location.hash) history.replaceState(null, "", location.pathname);
     $("says").textContent = message; $("says").hidden = !message;
     clearTimeout(timer); draw();
@@ -155,7 +165,7 @@ import { roomOf } from "./room.js";
       if (r.status === 404) return leave("This group link no longer works. Ask your friends for a new one. You can still play the games below.");
       if (!r.ok) throw r.status;
       const d = await r.json();
-      if (d.people) { people = d.people; reached = true; title = d.name ?? ""; open = d.open !== false; store.set("group", key); const p = me && people.find((q) => q.id === me.id); if (me && !p && !me.screen) { me = null; const left = mine(); delete left[key]; store.set("mine", left); } else if (p) me = { id: p.id, name: p.name }; if (me) store.set("mine", { ...mine(), [key]: { title, ...me } }); }
+      if (d.people) { people = d.people; makers = d.makers ?? []; reached = true; title = d.name ?? ""; open = d.open !== false; store.set("group", key); const p = me && people.find((q) => q.id === me.id); if (me && !p && !me.screen) { me = null; const left = mine(); delete left[key]; store.set("mine", left); } else if (p) me = { id: p.id, name: p.name }; if (me) store.set("mine", { ...mine(), [key]: { title, ...me } }); }
       tables = d.tables; failed = 0;
       $("says").textContent = ""; $("says").hidden = true;
     } catch {
@@ -173,7 +183,7 @@ import { roomOf } from "./room.js";
   }
   function enter(to) {
     const before = store.get("me"), saved = mine()[to] ?? (before?.key === to ? before : null);
-    key = to; title = saved?.title ?? ""; open = true; people = []; tables = {}; rooms = {}; reached = false; choosing = false; failed = 0;
+    key = to; title = saved?.title ?? ""; open = true; people = []; makers = []; tables = {}; rooms = {}; reached = false; choosing = false; failed = 0;
     $("whoSays").textContent = $("says").textContent = ""; $("says").hidden = true;
     for (const game of GAMES) if (game.ownRoom) roomOf(game.table, to).then((room) => { if (key === to) { rooms[game.table] = room; draw(); } }, () => {}); // without it, the card is the ordinary link
     me = !saved ? null : saved.screen ? SCREEN : { id: saved.id, name: saved.name };

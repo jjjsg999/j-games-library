@@ -31,3 +31,8 @@ test("the owner's list: each group once, in order, and not without end", () => {
   const r = new Register(store()), key = i => 'abcdefghij' + String(i).padStart(2, '0'); assert.deepEqual(r.keys(), []); assert.ok(r.add(key(2), 1)); assert.ok(r.add(key(1), 2)); assert.ok(r.add(key(2), 3)); assert.deepEqual(r.keys(), [key(2), key(1)]); assert.equal(r.add('no', 4), false);
   for (let i = 3; i <= GROUPS_MAX; i++) assert.ok(r.add(key(i), i)); assert.equal(r.add(key(50), 50), false); assert.equal(r.keys().length, GROUPS_MAX);
 });
+test('card names are off until the owner gives one, and go with the person', () => {
+  const g = new Group(store()); g.create([{ id: 1, name: '阿傑' }, { id: 2, name: '芳姨' }]); assert.deepEqual(g.cards(), {});
+  g.card(1, 'Kit'); g.card(2, 'Fong'); assert.deepEqual(g.cards(), { 1: 'Kit', 2: 'Fong' }); assert.deepEqual(g.people(), [{ id: 1, name: '阿傑' }, { id: 2, name: '芳姨' }]);
+  g.card(1, ''); assert.deepEqual(g.cards(), { 2: 'Fong' }); g.remove(2); assert.deepEqual(g.cards(), {}); g.join('芳姨', true); assert.deepEqual(g.cards(), {});
+});
