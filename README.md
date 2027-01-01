@@ -12,6 +12,8 @@ The menu page for our web games: https://j-games-library.jjjsg999.workers.dev
 - **Everyone types their own name:** for friends.
 - **Only the names you list:** for family. The server refuses any other name.
 
+**E-cards** is a switch for each group, off until the owner turns it on under Change. That group then has the card-making page (repository `virtual-e-cards`) first on its library. It is a plain link and carries no name: each phone opens its owner's private card link once, and the card page then fills in that person's name as it stands on its own list. So the names here and there can differ, and whoever only has the group's link cannot make cards.
+
 A device that has opened it remembers it, and then shows **My groups** at the foot of the library. A group can be closed and opened again. A removed name stays in mahjong's own list and results, and is the same person if it comes back. A phone that is in several groups remembers its name in each, and shows them at the top.
 
 The page's key is not in this repository, only its SHA-256, as `ADMIN` in `wrangler.jsonc`. For a new key, make 26 random characters (a-z, 0-9) and put their SHA-256 there; the old link stops working. There is no way yet to give a group a new link: mahjong files its record under the old one.
@@ -21,7 +23,7 @@ The page's key is not in this repository, only its SHA-256, as `ADMIN` in `wrang
 2. In `public/games.js`, copy one block, paste it where the game should appear, and change its name, link, cover, words and colours.
 3. Push to `main`. Cloudflare publishes it by itself.
 
-To remove or reorder games, delete or move their blocks.
+To remove or reorder games, delete or move their blocks. `only: "cards"` keeps a card off the page, except for groups with that switch on.
 
 A game that is played on a big screen but has no group room yet (Island Resort) gets `screenLink` with its plain address, so that the big screen's page shows it, and `join`, which says there how phones get in. The link preview picture, `public/share.jpg`, shows every cover: make it again when a game is added.
 
@@ -52,7 +54,7 @@ Each group is one storage object (`Group` in `src/worker.js`), and the owner's l
 
 - Project name in Cloudflare: `j-games-library`. It must match `name` in `wrangler.jsonc`.
 - Build command: none. Deploy command: `npx wrangler deploy`.
-- Tests: `npm test`, then `python3 tests/screen.py` (choosing the big screen), `tests/groups.py` (My groups), `tests/phones.py` (mahjong), `tests/valley.py` (Happy Valley), `tests/legends.py` (Legends Abroad) and `tests/tanks.py` (Tanks at Teatime) with the servers named at the top of each file running.
+- Tests: `npm test`, then `python3 tests/cards.py` (E-cards; needs only the library's own server), `tests/screen.py` (choosing the big screen), `tests/groups.py` (My groups), `tests/phones.py` (mahjong), `tests/valley.py` (Happy Valley), `tests/legends.py` (Legends Abroad) and `tests/tanks.py` (Tanks at Teatime) with the servers named at the top of each file running.
 
 ## Going back
 Every game can go back to exactly how it was before group links, in any order and one at a time.

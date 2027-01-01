@@ -41,7 +41,7 @@ section.new { outline: 4px solid var(--ink); }
 .plain { min-height: 48px; padding: 0 2px; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
 label, legend { display: block; padding: 0; font-weight: 800; }
 label.head { margin: 16px 0 6px; }
-input:not([type=radio]) { width: 100%; min-height: 50px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff3cc; font-size: 18px; }
+input:not([type=radio], [type=checkbox]) { width: 100%; min-height: 50px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff3cc; font-size: 18px; }
 .line { display: flex; gap: 10px; }
 .line .go { flex: none; }
 fieldset { margin-top: 18px; border: 0; padding: 0; }
@@ -51,6 +51,8 @@ fieldset { margin-top: 18px; border: 0; padding: 0; }
 .opt input { appearance: none; width: 24px; height: 24px; margin: 1px 0 0; border: 3px solid var(--ink); border-radius: 50%; }
 .opt input:checked { background: radial-gradient(var(--ink) 45%, transparent 52%); }
 .opt input:focus-visible { outline: none; }
+.opt [type=checkbox] { border-radius: 7px; }
+.opt [type=checkbox]:checked { background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5l3.500 3.500L14 5.500'/%3E%3C/svg%3E") center / 100%; }
 .opt small { grid-column: 2; font-size: 15px; font-weight: 500; }
 form .go { margin-top: 18px; }
 form .line .go { margin-top: 0; }

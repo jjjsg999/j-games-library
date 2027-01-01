@@ -18,7 +18,7 @@ test('a removed name is off the list, and is the same person when it comes back'
   assert.equal(g.join('Ben').id, 3); assert.equal(g.join('bne').id, 2); assert.deepEqual(g.people().map(p => p.id), [1, 2, 3]);
 });
 test('a list can be closed to new names: known ones still work, and the owner can add', () => {
-  const g = new Group(store()); g.create([{ id: 1, name: '阿傑' }]); assert.deepEqual(g.about(), { name: '', open: true, closed: false }); g.set({ name: ' Family ', open: false }); assert.deepEqual(g.about(), { name: 'Family', open: false, closed: false });
+  const g = new Group(store()); g.create([{ id: 1, name: '阿傑' }]); assert.deepEqual(g.about(), { name: '', open: true, closed: false, cards: false }); g.set({ name: ' Family ', open: false }); assert.deepEqual(g.about(), { name: 'Family', open: false, closed: false, cards: false });
   assert.equal(g.join('Eve'), null); assert.equal(g.join('阿傑').id, 1); assert.equal(g.join('芳姨', true).id, 2); g.remove(2); assert.equal(g.join('芳姨'), null); assert.equal(g.join('芳姨', true).id, 2); g.set({ name: '  ' }); assert.equal(g.about().name, 'Family');
 });
 test('removed names still count as told, and never let a group grow past what mahjong keeps', () => {
@@ -30,4 +30,8 @@ test('a group from before names could be removed gets what it lacks, and keeps e
 test("the owner's list: each group once, in order, and not without end", () => {
   const r = new Register(store()), key = i => 'abcdefghij' + String(i).padStart(2, '0'); assert.deepEqual(r.keys(), []); assert.ok(r.add(key(2), 1)); assert.ok(r.add(key(1), 2)); assert.ok(r.add(key(2), 3)); assert.deepEqual(r.keys(), [key(2), key(1)]); assert.equal(r.add('no', 4), false);
   for (let i = 3; i <= GROUPS_MAX; i++) assert.ok(r.add(key(i), i)); assert.equal(r.add(key(50), 50), false); assert.equal(r.keys().length, GROUPS_MAX);
+});
+test('E-cards are off until the owner switches them on, and nothing else changes with them', () => {
+  const g = new Group(store()); g.create([{ id: 1, name: '阿傑' }]); g.set({ name: 'Family', open: false }); assert.equal(g.about().cards, false); g.set({ cards: 'yes' }); assert.equal(g.about().cards, false); g.set({ cards: true }); assert.deepEqual(g.about(), { name: 'Family', open: false, closed: false, cards: true }); assert.deepEqual(g.people(), [{ id: 1, name: '阿傑' }]);
+  g.set({ name: 'Home' }); assert.equal(g.about().cards, true); g.set({ cards: false }); assert.equal(g.about().cards, false);
 });

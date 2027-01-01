@@ -3,7 +3,24 @@
 // Optional: note: "Test version" puts a small label on the cover.
 // screenLink: the game has a big screen that everyone looks at. It is sent the group's room and never a name, because a screen is nobody.
 // join: for a game with a big screen but no group room (no table): how phones get in, shown on the big screen's page.
+// only: "cards" shows the card only to groups that the owner has switched it on for, on My groups. Nobody else sees it.
+// go: what its button says instead of Play.
 const GAMES = [
+  {
+    // Not a game: the page where the family makes greeting cards (repository virtual-e-cards). It is a plain link that carries no name.
+    // Each phone opens it with its owner's private card link once, and that page then knows who is sending, by their name there.
+    name: "E-cards",
+    also: "製作賀卡",
+    link: "https://virtual-e-cards.jjjsg999.workers.dev/create/",
+    only: "cards",
+    go: "Make",
+    cover: "covers/e-cards.webp",
+    alt: "Two greeting cards side by side: a Christmas tree in the snow, and three sheep in front of a rising sun",
+    pitch: "Put someone’s name on a card and send it on WhatsApp.",
+    players: "First time on this phone? Open your private card link once",
+    color: "#a2341c",
+    button: "#ffe08a",
+  },
   {
     name: "何家雀王大賽",
     also: "Family Mahjong Championship", // an optional second line, here the English name

@@ -23,11 +23,11 @@ export class Group {
     this.sql.exec('CREATE TABLE IF NOT EXISTS about (what TEXT PRIMARY KEY, value TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS gone (id INTEGER PRIMARY KEY)'); // removed names. Kept, because a game's results may point to them, and so that the same name typed again is the same person
   }
-  // name: what the group is called. open: people may type a name of their own. closed: its link does not work
-  about() { const a = this.exists ? Object.fromEntries(this.all('SELECT what, value FROM about').map(r => [r.what, r.value])) : {}; return { name: a.name ?? '', open: a.open !== 'no', closed: a.closed === 'yes' }; }
-  set({ name, open, closed }) {
+  // name: what the group is called. open: people may type a name of their own. closed: its link does not work. cards: its page shows E-cards, which the owner switches on
+  about() { const a = this.exists ? Object.fromEntries(this.all('SELECT what, value FROM about').map(r => [r.what, r.value])) : {}; return { name: a.name ?? '', open: a.open !== 'no', closed: a.closed === 'yes', cards: a.cards === 'yes' }; }
+  set({ name, open, closed, cards }) {
     const put = (what, value) => this.sql.exec('INSERT OR REPLACE INTO about (what, value) VALUES (?, ?)', what, value);
-    if (clean(name, TITLE_MAX)) put('name', clean(name, TITLE_MAX)); if (typeof open === 'boolean') put('open', open ? 'yes' : 'no'); if (typeof closed === 'boolean') put('closed', closed ? 'yes' : 'no');
+    if (clean(name, TITLE_MAX)) put('name', clean(name, TITLE_MAX)); if (typeof open === 'boolean') put('open', open ? 'yes' : 'no'); if (typeof closed === 'boolean') put('closed', closed ? 'yes' : 'no'); if (typeof cards === 'boolean') put('cards', cards ? 'yes' : 'no');
   }
   everyone() { return this.all('SELECT id, name FROM person ORDER BY id'); } // removed ones too
   people() { return this.exists ? this.all('SELECT id, name FROM person WHERE id NOT IN (SELECT id FROM gone) ORDER BY id') : null; }
