@@ -1,7 +1,7 @@
 // Draws the cards. With a group's private link (#g.key) it also asks who you are, shows who is at each group table, and sends you
 // straight to it. A computer or television can say that it is the big screen instead: it has no name, and shows only the games that have one.
 // Without a group's link it is the plain public page and never talks to the server.
-import { roomOf } from "./room.js";
+import { markOf, roomOf } from "./room.js";
 {
   const $ = (id) => document.getElementById(id);
   const make = (tag, className, text) => {
@@ -23,7 +23,7 @@ import { roomOf } from "./room.js";
 
   /* ---- the cards ---- */
   const cards = new Map(); // game -> the parts that change
-  $("games").append(...GAMES.map((game) => {
+  const all = GAMES.map((game) => {
     const item = make("li"), card = make("article", "card"), body = make("div", "body");
     card.style.setProperty("--color", game.color);
     card.style.setProperty("--button", game.button);
@@ -44,7 +44,8 @@ import { roomOf } from "./room.js";
     item.append(card);
     cards.set(game, { item, link, there, play, players, shown: "" });
     return item;
-  }));
+  });
+  const row = () => $("games").replaceChildren(...all.filter((item, i) => !GAMES[i].onlyFor || (mark && GAMES[i].onlyFor.includes(mark)))); // a card for certain groups is not on the page anywhere else
 
   /* ---- the group ---- */
   const TAGLINE = $("tagline").textContent;
@@ -54,7 +55,7 @@ import { roomOf } from "./room.js";
   const KEY = /^#g\.([a-z0-9]{12})$/;
   const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
   // me: { id, name }, or SCREEN for a big screen, which is nobody: no person has the number 0
-  let key = null, title = "", open = true, me = null, makers = [], people = [], tables = {}, rooms = {}, choosing = false, timer = 0, reached = false, failed = 0, touched = Date.now();
+  let key = null, title = "", open = true, me = null, makers = [], people = [], tables = {}, rooms = {}, mark = "", choosing = false, timer = 0, reached = false, failed = 0, touched = Date.now();
   // How often to ask who is there. All the games share one daily allowance at Cloudflare, so a page that is only lying open, or that gets no answer, asks less and less.
   const wait = () => failed ? Math.min(4000 * 2 ** (failed - 1), 120000) : Date.now() - touched > 300000 ? 60000 : 10000;
   const groupLink = () => `${location.origin}${location.pathname}#g.${key}`;
@@ -115,7 +116,7 @@ import { roomOf } from "./room.js";
   }
   function drawCard(game, { item, link, there: line, play, players, shown }) {
     const room = game.ownRoom ? rooms[game.table] : key, mine = me && game.table && room, big = !!me?.screen;
-    const asMe = mine && !big ? game.groupLink(room, me, phone) : null, asScreen = mine && game.screenLink ? game.screenLink(room) : null;
+    const asMe = mine && !big ? game.groupLink(room, me, phone) : game.onlyFor && me && !big ? game.groupLink(key, me, phone) : null, asScreen = mine && game.screenLink ? game.screenLink(room) : null;
     item.hidden = big && !game.screenLink;
     link.href = asMe ?? asScreen ?? game.link;
     const now = mine ? tables[game.table] : null, there = now?.people ?? [], playing = now?.phase === "play";
@@ -149,7 +150,7 @@ import { roomOf } from "./room.js";
   function leave(message = "") {
     const left = mine(); delete left[key];
     store.set("group", null); store.set("me", null); store.set("mine", Object.keys(left).length ? left : null);
-    key = me = null; title = ""; open = true; people = []; makers = []; tables = {}; rooms = {}; choosing = reached = false;
+    key = me = null; title = ""; open = true; people = []; makers = []; tables = {}; rooms = {}; mark = ""; choosing = reached = false; row();
     if (location.hash) history.replaceState(null, "", location.pathname);
     $("says").textContent = message; $("says").hidden = !message;
     clearTimeout(timer); draw();
@@ -183,9 +184,10 @@ import { roomOf } from "./room.js";
   }
   function enter(to) {
     const before = store.get("me"), saved = mine()[to] ?? (before?.key === to ? before : null);
-    key = to; title = saved?.title ?? ""; open = true; people = []; makers = []; tables = {}; rooms = {}; reached = false; choosing = false; failed = 0;
+    key = to; title = saved?.title ?? ""; open = true; people = []; makers = []; tables = {}; rooms = {}; mark = ""; reached = false; choosing = false; failed = 0; row();
     $("whoSays").textContent = $("says").textContent = ""; $("says").hidden = true;
     for (const game of GAMES) if (game.ownRoom) roomOf(game.table, to).then((room) => { if (key === to) { rooms[game.table] = room; draw(); } }, () => {}); // without it, the card is the ordinary link
+    if (GAMES.some((game) => game.onlyFor)) markOf(to).then((m) => { if (key === to) { mark = m; row(); draw(); } }, () => {});
     me = !saved ? null : saved.screen ? SCREEN : { id: saved.id, name: saved.name };
     draw(); refresh();
   }
@@ -223,5 +225,5 @@ import { roomOf } from "./room.js";
   for (const what of ["pointerdown", "keydown", "scroll"]) addEventListener(what, () => { const rested = Date.now() - touched > 300000; touched = Date.now(); if (rested) refresh(); }, { passive: true });
   addEventListener("pageshow", (e) => { if (e.persisted) refresh(); });
   addEventListener("hashchange", arrive);
-  arrive();
+  row(); arrive();
 }

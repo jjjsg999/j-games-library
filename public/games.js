@@ -4,6 +4,7 @@
 // screenLink: the game has a big screen that everyone looks at. It is sent the group's room and never a name, because a screen is nobody.
 // join: for a game with a big screen but no group room (no table): how phones get in, shown on the big screen's page.
 // go: what its button says instead of Play.
+// onlyFor: the marks of the groups that see this card (README: "A card for one group"). Nobody else does, and it is not on the public page.
 const GAMES = [
   {
     // Not a game: the page where greeting cards are made (repository virtual-e-cards). On the public page it is a plain link: whoever has a private card link goes in, anybody else gets a sample card to play.
@@ -36,6 +37,22 @@ const GAMES = [
     players: "4 players, a phone each",
     color: "#8a1a27",
     button: "#f6c453",
+  },
+  {
+    // Not a game: the page that keeps the money when four people play with real tiles (docs/LEDGER.md in home-mahjong, where it is /ledger/). It lives with mahjong because it uses the group's names,
+    // so like mahjong it is sent the key. It never shows or shares it. onlyFor: only these groups see the card, each by its mark (README: "A card for one group").
+    onlyFor: ["e10"],
+    name: "記帳簿",
+    also: "Mahjong Ledger",
+    link: "https://home-mahjong.jjjsg999.workers.dev/ledger/",
+    groupLink: (key) => `https://home-mahjong.jjjsg999.workers.dev/ledger/#g.${key}`,
+    go: "Open",
+    cover: "covers/mahjong-ledger.webp",
+    alt: "A blue cloth-bound account book with a red pencil on it, beside a porcelain bowl with three dice on a mahjong table",
+    pitch: "Playing with real tiles? It adds up the money and rolls the dice.",
+    players: "One phone or iPad for the whole table",
+    color: "#22406b",
+    button: "#ffd9c7",
   },
   {
     name: "Happy Valley",
